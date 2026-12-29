@@ -1,0 +1,34 @@
+{
+  "cols": 3,
+  "rows": 2,
+  "names": [
+    "blade",
+    "buckler",
+    "shade",
+    "cleave",
+    "impact",
+    "turf"
+  ],
+  "height": {
+    "blade": 30,
+    "buckler": 31,
+    "shade": 10,
+    "cleave": 73,
+    "impact": 42,
+    "turf": 25
+  },
+  "plain": [
+    "shade",
+    "cleave",
+    "impact"
+  ],
+  "refs": [
+    "art/src/brave.png"
+  ],
+  "prompt": "16-bit Sega Genesis fantasy adventure pixel art, rounded friendly characters, dark colored outlines, two or three shades per color, bright storybook colors, clear shapes. No text, nothing scary. Create a sprite sheet on solid uniform pure magenta #FF00FF. Landscape 3:2, three equally spaced columns by two equally spaced rows. Six separate sprites, one centered in each equal cell. Every silhouette must fit completely inside its cell with at least 10 percent empty space on each side, absolutely no touching or overlap between cells. No shadows cast on the ground, no scenery, no labels, frames or grid lines. Six isolated ITEMS and EFFECTS only. No characters. TOP LEFT: an attack stat icon, two chunky short crossed gleaming golden wooden practice swords with simple brown hilts, a strong X silhouette, dark outline. TOP MIDDLE: shield defense stat icon, a single bright rose pink medieval kite shield with a thick shiny gold rim, a tiny cream flower crest and rich plum outline. TOP RIGHT: a simple soft-edged dark blue-green oval cast shadow, a horizontal flat ellipse 4 times wider than tall, pixelated edges, solid almost black navy core. BOTTOM LEFT: isolated sword slash special effect, one broad brilliant luminous crescent of sharp white with gold edges and light cyan trails, curving like a right parenthesis ) with its tips pointing left, nothing else. BOTTOM MIDDLE: an isolated cheerful impact flash VFX, bright white starburst with bright golden sparkles, no dark outline. BOTTOM RIGHT: a narrow horizontal oval patch of green thick grass turf for a woodland encounter, viewed at low angle with tiny yellow flowers and grass blades along front edge. Turf is four times wider than tall. Grass all the way to edge with no soil or rocks, completely solid grass inside.",
+  "model": "OpenAI gpt-image (built-in ImageGen)",
+  "sheet": "fieldwork.png",
+  "colors": 40,
+  "tol": 92,
+  "specks": 2
+}

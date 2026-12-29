@@ -1,0 +1,7 @@
+{
+ "refs": [
+  "art/src/globes.png"
+ ],
+ "prompt": "16-bit Sega Genesis fantasy adventure pixel art, rounded friendly characters, dark colored outlines, two or three shades per color, bright storybook colors, clear shapes. No text, nothing scary. A shop screen for a 16-bit role-playing adventure: inside a peaceful village shrine lit by coloured windows. In the upper middle stands a kindly old priestess with silver hair, a white and gold robe and a sun staff, beside a glowing round golden sun circle on the wall. Characters shown from the waist up within the top half of the picture. The lower half of the picture is only a plain dark warm wooden counter front and floor, empty and quiet. Landscape 3:2, edge to edge, one single full-screen picture with no frame, no panels, no text.",
+ "model": "OpenAI gpt-image (built-in ImageGen)"
+}

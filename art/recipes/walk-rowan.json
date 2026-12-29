@@ -1,0 +1,50 @@
+{
+ "cols": 5,
+ "rows": 5,
+ "names": [
+  "rowan-0-front",
+  "rowan-0-step",
+  "rowan-0-back",
+  "rowan-0-side",
+  "rowan-0-stride",
+  "rowan-1-front",
+  "rowan-1-step",
+  "rowan-1-back",
+  "rowan-1-side",
+  "rowan-1-stride",
+  "rowan-2-front",
+  "rowan-2-step",
+  "rowan-2-back",
+  "rowan-2-side",
+  "rowan-2-stride",
+  "rowan-3-front",
+  "rowan-3-step",
+  "rowan-3-back",
+  "rowan-3-side",
+  "rowan-3-stride",
+  "rowan-4-front",
+  "rowan-4-step",
+  "rowan-4-back",
+  "rowan-4-side",
+  "rowan-4-stride"
+ ],
+ "height": {
+  "rowan-0": 27,
+  "rowan-1": 27,
+  "rowan-2": 27,
+  "rowan-3": 27,
+  "rowan-4": 27
+ },
+ "flat": [],
+ "colors": 36,
+ "tol": 92,
+ "specks": 2,
+ "pocket": 24,
+ "sheet": "walk-rowan.png",
+ "refs": [
+  "art/src/brave.png",
+  "art/src/title.png"
+ ],
+ "prompt": "16-bit Sega Genesis fantasy adventure pixel art, rounded friendly characters, dark colored outlines, two or three shades per color, bright storybook colors, clear shapes. No text, nothing scary. Use the reference only for pixel style, outline and palette. A clean sprite sheet on a perfectly uniform pure bright magenta #FF00FF background with no ground shadows, no grid lines, no scene and no labels. Exactly 5 columns by 5 rows of equal cells, 25 separate sprites, landscape 3:2. Every sprite is centred in its own cell, fills at most 75 percent of it, never touches or crosses into a neighbour, and its whole silhouette is visible. Chunky crisp pixels. Tiny full-length big-headed map sprites of one character, a boy with messy copper hair, green tunic and short blue cape, the same size in every cell. Each row is the same character in a different costume. Row 1: a stubby wooden sword. Row 2: Dawn Knight: a golden half helmet, round sun shield, bronze sword and white cape. Row 3: Star Ranger: a long starry blue hooded cape, leaf green armour and slim silver sword. Row 4: Storm Captain: gold trimmed blue armour, a big cloud-white cape, lightning symbol and glowing blue sword. Row 5: Thunder King: a golden crown, gold trimmed red armour, thunderbolt symbol and glowing yellow sword. Columns in every row: 1 facing the viewer standing, 2 facing the viewer mid-step with one foot up, 3 seen from behind standing, 4 side view facing RIGHT standing, 5 side view facing RIGHT mid-stride.",
+ "model": "OpenAI gpt-image (built-in ImageGen)"
+}

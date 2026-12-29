@@ -1,0 +1,12 @@
+{
+  "refs": [
+    "art/src/duel-block.png",
+    "art/style/mocks/fight-a.png"
+  ],
+  "prompt": "16-bit Sega Genesis fantasy adventure pixel art, rounded friendly characters, dark colored outlines, two or three shades per color, bright storybook colors, clear shapes. No text, nothing scary. Landscape 1536x1024, 3:2. The first picture is the exact layout: copy its bands and boxes in the same places. Inside the outlined boxes paint only plain ground or unobstructed scenery. Use the second picture only for style. Omit the box outlines completely, no visible guides. Edge to edge original chunky pixel art. Empty side-view battle background, soft blue lavender rainclouds, fine streaks of gentle spring rain, distant mountains and rolling hills, a few pink blossom trees far at the two outside edges, foreground spring-green meadow with clusters of daisies only in bottom corners. Large calm shapes. NO characters, monsters, badges, tiles, stars, UI or objects. Just the empty painted landscape.",
+  "model": "OpenAI gpt-image (built-in ImageGen)",
+  "source": "art/src/duel.png",
+  "width": 360,
+  "height": 240,
+  "filter": "box (area)"
+}

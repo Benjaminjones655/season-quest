@@ -1,0 +1,50 @@
+{
+ "cols": 5,
+ "rows": 5,
+ "names": [
+  "ember-0-front",
+  "ember-0-step",
+  "ember-0-back",
+  "ember-0-side",
+  "ember-0-stride",
+  "ember-1-front",
+  "ember-1-step",
+  "ember-1-back",
+  "ember-1-side",
+  "ember-1-stride",
+  "ember-2-front",
+  "ember-2-step",
+  "ember-2-back",
+  "ember-2-side",
+  "ember-2-stride",
+  "ember-3-front",
+  "ember-3-step",
+  "ember-3-back",
+  "ember-3-side",
+  "ember-3-stride",
+  "ember-4-front",
+  "ember-4-step",
+  "ember-4-back",
+  "ember-4-side",
+  "ember-4-stride"
+ ],
+ "height": {
+  "ember-0": 23,
+  "ember-1": 23,
+  "ember-2": 23,
+  "ember-3": 23,
+  "ember-4": 23
+ },
+ "flat": [],
+ "colors": 36,
+ "tol": 92,
+ "specks": 2,
+ "pocket": 24,
+ "sheet": "walk-ember.png",
+ "refs": [
+  "art/src/meet-ember.png",
+  "art/src/friends.png"
+ ],
+ "prompt": "16-bit Sega Genesis fantasy adventure pixel art, rounded friendly characters, dark colored outlines, two or three shades per color, bright storybook colors, clear shapes. No text, nothing scary. Use the reference only for pixel style, outline and palette. A clean sprite sheet on a perfectly uniform pure bright magenta #FF00FF background with no ground shadows, no grid lines, no scene and no labels. Exactly 5 columns by 5 rows of equal cells, 25 separate sprites, landscape 3:2. Every sprite is centred in its own cell, fills at most 75 percent of it, never touches or crosses into a neighbour, and its whole silhouette is visible. Chunky crisp pixels. Tiny full-length big-headed map sprites of one character, a small round baby phoenix with gold and orange feathers and a long curling tail of soft flame, the same size in every cell. Each row is the same character in a different costume. Row 1: plain feathers. Row 2: Blaze Phoenix: bigger red flame crest and a ruby collar. Row 3: Sky Phoenix: sky-blue wing tips and a white scarf. Row 4: Sun Phoenix: gold armour collar and a glowing sun disc behind the head. Row 5: Rainbow Phoenix: long rainbow tail, gold collar and glowing star on the chest. Columns in every row: 1 facing the viewer standing, 2 facing the viewer mid-step with one foot up, 3 seen from behind standing, 4 side view facing RIGHT standing, 5 side view facing RIGHT mid-stride.",
+ "model": "OpenAI gpt-image (built-in ImageGen)"
+}

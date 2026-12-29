@@ -1,0 +1,43 @@
+{
+ "cols": 3,
+ "rows": 2,
+ "names": [
+  "-",
+  "light",
+  "-",
+  "-",
+  "-",
+  "-"
+ ],
+ "height": {
+  "grass": 24,
+  "light": 24,
+  "stream": 24,
+  "wood": 23,
+  "mud": 15,
+  "tuft": 8
+ },
+ "flat": [
+  "grass",
+  "light",
+  "stream",
+  "reach"
+ ],
+ "refs": [
+  "art/style/mocks/map-a.png"
+ ],
+ "prompt": "16-bit Sega Genesis fantasy adventure pixel art, rounded friendly characters, dark colored outlines, two or three shades per color, bright storybook colors, clear shapes. No text, nothing scary. Use reference only for character design, palette and pixel style. Create a clean isolated sprite sheet, 3 columns by 2 rows, exactly 6 sprites, landscape ratio 3:2. Perfectly uniform pure bright magenta #FF00FF background everywhere, no shadows on ground, no grid lines, no scene, no labels. Leave ample empty magenta padding all around every sprite. Each sprite occupies at most 75 percent of its own equally spaced cell, entire silhouettes visible. Same scale per character, chunky crisp square pixels. Top-down map tiles. Top row three individual completely SQUARE unrounded terrain tiles, viewed straight overhead. 1 plain spring lime-green grass tile with a very thin slightly darker green edge and a tiny tuft. 2 a clear bright light cyan blue reachable grass square with pale glowing cyan inner border. 3 a flat blue flowing water square with small horizontal ripples. Bottom row three separate objects, 1 round pink cherry blossom tree with visible brown trunk, 2 irregular deep brown lumpy mud puddle, 3 tiny tuft of grass with two white daisies. No characters.",
+ "model": "OpenAI gpt-image (built-in ImageGen)",
+ "sheet": "terrain.png",
+ "colors": 36,
+ "tol": 92,
+ "specks": 2,
+ "plain": [
+  "grass",
+  "light",
+  "stream"
+ ],
+ "gray": {
+  "reach": "light"
+ }
+}

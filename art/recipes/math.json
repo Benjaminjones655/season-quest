@@ -1,0 +1,45 @@
+{
+  "cols": 3,
+  "rows": 2,
+  "names": [
+    "add",
+    "subtract",
+    "multiply",
+    "equals",
+    "focus",
+    "answerline"
+  ],
+  "height": {
+    "add": 18,
+    "subtract": 5,
+    "multiply": 18,
+    "equals": 14,
+    "focus": 24,
+    "answerline": 4
+  },
+  "flat": [
+    "add",
+    "subtract",
+    "multiply",
+    "equals",
+    "focus",
+    "answerline"
+  ],
+  "plain": [
+    "add",
+    "subtract",
+    "multiply",
+    "equals",
+    "focus",
+    "answerline"
+  ],
+  "refs": [
+    "art/atlas.png"
+  ],
+  "prompt": "16-bit Sega Genesis fantasy adventure pixel art, rounded friendly characters, dark colored outlines, two or three shades per color, bright storybook colors, clear shapes. No text, nothing scary. Create a UI glyph sheet for a math game, use only the reference's visual style. EXACTLY 6 isolated glyphs. Three equal columns by two equal rows. Wide 3:2 image. Perfectly flat hot magenta #FF00FF background with no grid lines, no scenic elements, no shadows, no words, no letters or numbers. Each glyph in the center of its cell, with 20 percent empty margin on each side. Five of the symbols are very bold solid dark midnight indigo, almost black, one flat ink like the numbers in the reference, no highlights or outlines. TOP LEFT a chunky addition plus sign +. TOP MIDDLE a wide horizontal minus sign. TOP RIGHT an X-shaped multiplication sign ×. BOTTOM LEFT a clear bold EQUALS sign = made of two parallel horizontal bars. BOTTOM MIDDLE is the only colored graphic: a bright golden yellow square targeting cursor with four separate thick L shaped corner brackets, dark brown outlines and a white shine. Hollow magenta center, open gaps at the middle of each side, nothing else. BOTTOM RIGHT a single bold dark navy horizontal underline to write an answer on. Pixel art with crisp blocky corners.",
+  "model": "OpenAI gpt-image (built-in ImageGen)",
+  "sheet": "math.png",
+  "colors": 32,
+  "tol": 92,
+  "specks": 2
+}

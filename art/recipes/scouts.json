@@ -1,0 +1,31 @@
+{
+  "cols": 3,
+  "rows": 2,
+  "names": [
+    "-",
+    "-",
+    "-",
+    "-",
+    "-",
+    "-"
+  ],
+  "height": {
+    "scout": 30,
+    "stride-a": 30,
+    "stride-b": 30,
+    "posy-cheer": 30,
+    "dozer": 23,
+    "shuffle": 22
+  },
+  "refs": [
+    "art/src/friends.png",
+    "art/web/lump.png"
+  ],
+  "prompt": "16-bit Sega Genesis fantasy adventure pixel art, rounded friendly characters, dark colored outlines, two or three shades per color, bright storybook colors, clear shapes. No text, nothing scary. Create a sprite sheet on solid uniform pure magenta #FF00FF. Landscape 3:2, three equally spaced columns by two equally spaced rows. Six separate sprites, one centered in each equal cell. Every silhouette must fit completely inside its cell with at least 10 percent empty space on each side, absolutely no touching or overlap between cells. No shadows cast on the ground, no scenery, no labels, frames or grid lines. Detailed 16-bit tactics game unit sprites for a 24 pixel map, clear silhouettes, vivid rim highlights, bold dark outlines, strong readability. Three-quarter view slightly from above, small but solidly proportioned standing figures with boots firmly planted, big heads with visible faces, clear stance and detailed costume. TOP ROW three views of the same copper haired boy from reference with green tunic, brown belt, dark brown chunky boots, rich blue cape, small gold clasp, carrying wooden sword, looking to our RIGHT. 1: Standing on both feet, calm ready stance. Both boots on same baseline with feet spread solidly apart. 2: walking to right, front foot leading. 3: walking to right, alternate foot leading. BOTTOM LEFT the little girl mage from reference in a big floppy purple hat with gold band, dark curls and round glasses cheering, both boots PLANTED, holding her star wand. BOTTOM CENTER the adorable brown mud blob creature from reference two with a pink blossom on its head, tiny closed eyes, pink tummy and wide flat base, facing LEFT. BOTTOM RIGHT the same blob taking a low shuffling step, leaning to its LEFT. Make each sprite identifiable at very low resolution.",
+  "model": "OpenAI gpt-image (built-in ImageGen)",
+  "sheet": "scouts.png",
+  "colors": 40,
+  "tol": 92,
+  "specks": 2,
+  "note": "First Meadow preview sheet. Kept as a style reference for later sheets; nothing on it ships."
+}

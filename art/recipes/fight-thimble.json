@@ -1,0 +1,40 @@
+{
+ "cols": 5,
+ "rows": 3,
+ "names": [
+  "thimble-0-ready",
+  "thimble-1-ready",
+  "thimble-2-ready",
+  "thimble-3-ready",
+  "thimble-4-ready",
+  "thimble-0-attack",
+  "thimble-1-attack",
+  "thimble-2-attack",
+  "thimble-3-attack",
+  "thimble-4-attack",
+  "thimble-0-cheer",
+  "thimble-1-cheer",
+  "thimble-2-cheer",
+  "thimble-3-cheer",
+  "thimble-4-cheer"
+ ],
+ "height": {
+  "thimble-0": 96,
+  "thimble-1": 96,
+  "thimble-2": 96,
+  "thimble-3": 96,
+  "thimble-4": 96
+ },
+ "flat": [],
+ "colors": 36,
+ "tol": 92,
+ "specks": 2,
+ "pocket": 24,
+ "sheet": "fight-thimble.png",
+ "refs": [
+  "art/src/meet-thimble.png",
+  "art/src/friends.png"
+ ],
+ "prompt": "16-bit Sega Genesis fantasy adventure pixel art, rounded friendly characters, dark colored outlines, two or three shades per color, bright storybook colors, clear shapes. No text, nothing scary. Use the reference only for pixel style, outline and palette. A clean sprite sheet on a perfectly uniform pure bright magenta #FF00FF background with no ground shadows, no grid lines, no scene and no labels. Exactly 5 columns by 3 rows of equal cells, 15 separate sprites, landscape 3:2. Every sprite is centred in its own cell, fills at most 75 percent of it, never touches or crosses into a neighbour, and its whole silhouette is visible. Chunky crisp pixels. Large detailed battle sprites of one character, a tiny gnome with a tall red hat, white beard to his knees and an axe twice his size with a big rounded blade, facing RIGHT, the same scale in every cell. Each column is the same character in a different costume. Column 1: a simple brown tunic. Column 2: Axe Master: steel shoulder plates and a double-bladed rounded axe. Column 3: Ironboots: huge iron boots and an iron-banded hat. Column 4: Oak Lord: gold trimmed bark armour, oak leaf crown on his red hat and a glowing green axe. Column 5: Mountain King: gold trimmed grey stone armour, crystal crown on his red hat and a glowing blue axe. Row 1: ready stance facing right. Row 2: swinging the axe forward, facing right. Row 3: cheering happily.",
+ "model": "OpenAI gpt-image (built-in ImageGen)"
+}

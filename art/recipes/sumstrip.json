@@ -1,0 +1,21 @@
+{
+  "name": "sumstrip",
+  "cols": 1,
+  "rows": 1,
+  "names": [
+    "sumstrip"
+  ],
+  "height": 42,
+  "flat": [
+    "sumstrip"
+  ],
+  "refs": [
+    "art/web/tile.png"
+  ],
+  "prompt": "16-bit Sega Genesis fantasy adventure pixel art, rounded friendly characters, dark colored outlines, two or three shades per color, bright storybook colors, clear shapes. No text, nothing scary. One isolated small UI sprite for a game. A single extremely long, very flat horizontal blank cream ivory answer tile on a solid pure hot magenta #FF00FF background. Wide landscape image. Copy this individual reference tile's colors, rounded corners and pixel edging, but make it SEVEN TIMES as wide as tall. Aim for aspect ratio 7:1 for the object itself. Straight sides with modest rounded corners and a thin crisp chocolate-brown outline, and a narrow honey-gold bevel along its bottom lip. Tile should extend across 90% of image width, centered vertically. Vast uninterrupted plain ivory inside. Keep upper and lower margins large solid magenta. No details or ornaments, no symbols, NO text, no shadows on ground, no other objects.",
+  "sheet": "sumstrip.png",
+  "colors": 16,
+  "tol": 92,
+  "specks": 2,
+  "model": "OpenAI gpt-image (built-in ImageGen)"
+}

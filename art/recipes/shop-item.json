@@ -1,0 +1,7 @@
+{
+ "refs": [
+  "art/src/globes.png"
+ ],
+ "prompt": "16-bit Sega Genesis fantasy adventure pixel art, rounded friendly characters, dark colored outlines, two or three shades per color, bright storybook colors, clear shapes. No text, nothing scary. A shop screen for a 16-bit role-playing adventure: inside a cosy village item shop. Behind a wide wooden counter across the upper middle stands a cheerful skinny shopkeeper with a tall green hat and big moustache. On shelves behind are apples, honey cakes, bottles, bells and boots. Characters shown from the waist up within the top half of the picture. The lower half of the picture is only a plain dark warm wooden counter front and floor, empty and quiet. Landscape 3:2, edge to edge, one single full-screen picture with no frame, no panels, no text.",
+ "model": "OpenAI gpt-image (built-in ImageGen)"
+}

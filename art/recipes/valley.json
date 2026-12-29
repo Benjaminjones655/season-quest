@@ -1,0 +1,13 @@
+{
+  "name": "valley",
+  "refs": [
+    "art/src/valley-block.png",
+    "art/clearing.png"
+  ],
+  "prompt": "16-bit Sega Genesis fantasy adventure pixel art, rounded friendly characters, dark colored outlines, two or three shades per color, bright storybook colors, clear shapes. No text, nothing scary. Landscape pixel art game painting, 3:2, 1536 x 1024. The first picture is the exact layout: copy its bands and boxes in the same places. Inside the outlined boxes paint only plain ground. Use the second picture only for style. NO white outlines, seams, grid lines, symbols, icons, UI, units or characters. A zoomed out overhead view of the same spring meadow from high above, with trees half as large as the reference, many more tiny trees. The bright green is open spring meadow with sparse little grass blades, a few petals and low contrast tiny daisies inside. Dark green areas are tight clusters of many small individually readable pink blossoming cherry trees and green forest. The lake is exactly the region shown in blue, ending just before the middle of the picture, flat horizontal north shore 70 percent of the way down the picture, lapping turquoise water with tiny white ripples, smooth little rocks, reeds and lilypads. Soft natural shore contours. Add a few clusters of tiny trees around the outer edges. A cohesive entire top down game world at one scale, no guide lines.",
+  "model": "OpenAI gpt-image (built-in ImageGen)",
+  "source": "art/src/valley.png",
+  "width": 360,
+  "height": 240,
+  "filter": "box (area)"
+}

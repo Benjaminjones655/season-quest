@@ -1,0 +1,8 @@
+{
+ "refs": [
+  "art/src/meet-alder.png",
+  "art/src/isle.png"
+ ],
+ "prompt": "16-bit Sega Genesis fantasy adventure pixel art, rounded friendly characters, dark colored outlines, two or three shades per color, bright storybook colors, clear shapes. No text, nothing scary. Use the references only for style and for the exact look of the three characters: the copper-haired boy in green tunic and short blue cape with a wooden sword, the young girl mage with dark curls, round glasses, purple robe and floppy purple hat, and the old wizard in the green hat and green robe with a long white beard and a lantern staff. A story picture on a hilltop above the sea at golden hour: the old wizard kneels down kindly between the boy and the girl, one arm out, pointing his lantern staff across the water toward a faraway island glowing with spring pink, summer green, autumn orange and winter white. The boy raises his wooden sword and the girl raises her star wand, both eager and happy to help. All three are large, whole and seen from the side or front with friendly faces. The nearby ground is faded gray, the island is full of color. Landscape 3:2, edge to edge, one single full-screen picture with no frame, no panels, no text.",
+ "model": "OpenAI gpt-image (built-in ImageGen)"
+}

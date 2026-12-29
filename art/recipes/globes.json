@@ -1,0 +1,12 @@
+{
+  "refs": [
+    "art/src/globes-block.png",
+    "art/style/mocks/fight-a.png"
+  ],
+  "prompt": "16-bit Sega Genesis fantasy adventure pixel art, rounded friendly characters, dark colored outlines, two or three shades per color, bright storybook colors, clear shapes. No text, nothing scary. Landscape 1536x1024, 3:2. The first picture is the exact layout: copy its bands and boxes in the same places. Inside the outlined boxes paint only plain ground or unobstructed scenery. Use the second picture only for style. Omit the box outlines completely, no visible guides. Edge to edge original chunky pixel art. Inside a tall plum stone wizard tower. A vain silly thin wizard with curly silver beard, big nose and gigantic upturned collar on his plum robe, pointed purple hat, stands grinning proudly behind a wooden desk. He snaps his fingers over exactly FOUR round glass snow globes in a single row on the desk. Each globe on a gold base contains ONE bored tiny fully dressed sprite. In order: pink cherry blossom child, golden sunshine child, orange leaf child, blue snowflake child. Easy to count, big and clear.",
+  "model": "OpenAI gpt-image (built-in ImageGen)",
+  "source": "art/src/globes.png",
+  "width": 360,
+  "height": 240,
+  "filter": "box (area)"
+}

@@ -1,0 +1,48 @@
+{
+ "cols": 4,
+ "rows": 3,
+ "names": [
+  "mudlump-map",
+  "mudlump-hop",
+  "mudlump-ready",
+  "mudlump-bonk",
+  "thornling-map",
+  "thornling-hop",
+  "thornling-ready",
+  "thornling-bonk",
+  "boar-map",
+  "boar-hop",
+  "boar-ready",
+  "boar-bonk"
+ ],
+ "height": {
+  "mudlump-ready": 72,
+  "mudlump-bonk": 72,
+  "thornling-ready": 74,
+  "thornling-bonk": 74,
+  "boar-ready": 100,
+  "boar-bonk": 100,
+  "mudlump": 20,
+  "thornling": 20,
+  "boar": 34,
+  "mudlump-hop": 23,
+  "thornling-hop": 25,
+  "boar-hop": 41
+ },
+ "flat": [],
+ "colors": 36,
+ "tol": 92,
+ "specks": {
+  "default": 2,
+  "mudlump-hop": 60,
+  "thornling-hop": 60,
+  "boar-hop": 60
+ },
+ "pocket": 24,
+ "sheet": "monsters-1.png",
+ "refs": [
+  "art/src/mudlumps.png"
+ ],
+ "prompt": "16-bit Sega Genesis fantasy adventure pixel art, rounded friendly characters, dark colored outlines, two or three shades per color, bright storybook colors, clear shapes. No text, nothing scary. Use the reference only for pixel style, outline and palette. A clean sprite sheet on a perfectly uniform pure bright magenta #FF00FF background with no ground shadows, no grid lines, no scene and no labels. Exactly 4 columns by 3 rows of equal cells, 12 separate sprites, landscape 3:2. Every sprite is centred in its own cell, fills at most 75 percent of it, never touches or crosses into a neighbour, and its whole silhouette is visible. Chunky crisp pixels. Cute storybook monsters, one kind per row, nothing scary. Row 1: a friendly sleepy round brown mud blob with a pink flower on its head. Row 2: a round hedgehog made of green twigs with tiny blossoms and a cheeky smile. Row 3: a large round boar made of leaves and bramble with stubby wooden tusks and a grumpy pout. Columns in every row: 1 a simple small chibi map version facing the viewer, 2 the same small version hopping, 3 a large detailed battle version facing LEFT ready, 4 the large battle version facing LEFT lunging playfully to bonk.",
+ "model": "OpenAI gpt-image (built-in ImageGen)"
+}

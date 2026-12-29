@@ -1,0 +1,26 @@
+{
+  "cols": 3,
+  "rows": 3,
+  "names": [
+    "-",
+    "-",
+    "-",
+    "-",
+    "-",
+    "-",
+    "-",
+    "-",
+    "-"
+  ],
+  "height": 25,
+  "refs": [
+    "art/src/friends.png"
+  ],
+  "prompt": "16-bit Sega Genesis fantasy adventure pixel art, rounded friendly characters, dark colored outlines, two or three shades per color, bright storybook colors, clear shapes. No text, nothing scary. Make a matching walk cycle sheet using ONLY the copper-haired boy hero in the top row of the reference. Same tiny body proportions, green tunic, brown boots, wooden sword, short royal blue cape. A square image. Exactly NINE separate full body map sprites in an evenly spaced 3 column by 3 row grid, one character in the middle of each equally sized cell. Each 70 percent of cell height with plenty of empty space on all four sides. Pure solid hot magenta #FF00FF background throughout including gaps. No lines, captions, shadows, scenery, effects or other characters. Same size and ground level across poses. Top row three RIGHT-FACING side-view poses: walking right with one foot forward, standing with feet together, walking right with opposite foot forward. Second row three REAR-view poses, facing straight UP away from the viewer, we see back of his orange hair and blue cape, no face: left foot stepping, feet together, right foot stepping. Bottom row three FRONT view poses looking straight at us walking DOWN toward us: left foot stepping, feet together, right foot stepping. Calm concentration. Chunky crisp pixels at the same scale as reference. Keep the head and torso steady as the legs and arms swing.",
+  "model": "OpenAI gpt-image (built-in ImageGen)",
+  "sheet": "strides.png",
+  "colors": 32,
+  "tol": 92,
+  "specks": 2,
+  "note": "First Meadow preview sheet. Kept as a style reference for later sheets; nothing on it ships."
+}

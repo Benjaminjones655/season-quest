@@ -1,0 +1,40 @@
+{
+ "cols": 5,
+ "rows": 3,
+ "names": [
+  "rowan-0-ready",
+  "rowan-1-ready",
+  "rowan-2-ready",
+  "rowan-3-ready",
+  "rowan-4-ready",
+  "rowan-0-attack",
+  "rowan-1-attack",
+  "rowan-2-attack",
+  "rowan-3-attack",
+  "rowan-4-attack",
+  "rowan-0-cheer",
+  "rowan-1-cheer",
+  "rowan-2-cheer",
+  "rowan-3-cheer",
+  "rowan-4-cheer"
+ ],
+ "height": {
+  "rowan-0": 104,
+  "rowan-1": 104,
+  "rowan-2": 104,
+  "rowan-3": 104,
+  "rowan-4": 104
+ },
+ "flat": [],
+ "colors": 36,
+ "tol": 92,
+ "specks": 2,
+ "pocket": 24,
+ "sheet": "fight-rowan.png",
+ "refs": [
+  "art/src/brave.png",
+  "art/src/title.png"
+ ],
+ "prompt": "16-bit Sega Genesis fantasy adventure pixel art, rounded friendly characters, dark colored outlines, two or three shades per color, bright storybook colors, clear shapes. No text, nothing scary. Use the reference only for pixel style, outline and palette. A clean sprite sheet on a perfectly uniform pure bright magenta #FF00FF background with no ground shadows, no grid lines, no scene and no labels. Exactly 5 columns by 3 rows of equal cells, 15 separate sprites, landscape 3:2. Every sprite is centred in its own cell, fills at most 75 percent of it, never touches or crosses into a neighbour, and its whole silhouette is visible. Chunky crisp pixels. Large detailed battle sprites of one character, a boy with messy copper hair, green tunic and short blue cape, facing RIGHT, the same scale in every cell. Each column is the same character in a different costume. Column 1: a stubby wooden sword. Column 2: Dawn Knight: a golden half helmet, round sun shield, bronze sword and white cape. Column 3: Star Ranger: a long starry blue hooded cape, leaf green armour and slim silver sword. Column 4: Storm Captain: gold trimmed blue armour, a big cloud-white cape, lightning symbol and glowing blue sword. Column 5: Thunder King: a golden crown, gold trimmed red armour, thunderbolt symbol and glowing yellow sword. Row 1: ready stance facing right. Row 2: swinging the sword forward in a big slash, facing right. Row 3: cheering happily.",
+ "model": "OpenAI gpt-image (built-in ImageGen)"
+}

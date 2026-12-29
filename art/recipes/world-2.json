@@ -1,0 +1,14 @@
+{
+ "map": [
+  30,
+  20,
+  0,
+  0
+ ],
+ "refs": [
+  "art/src/world-2-block.png",
+  "art/style/mocks/map-a.png"
+ ],
+ "prompt": "16-bit Sega Genesis fantasy adventure pixel art, rounded friendly characters, dark colored outlines, two or three shades per color, bright storybook colors, clear shapes. No text, nothing scary. The FIRST picture is the exact layout: copy its shapes, edges and boxes in exactly the same places and sizes, edge to edge, landscape 3:2, but give every patch a natural hand-painted shoreline or border instead of a flat edge. Use the second picture only for pixel style. A travel map for a 16-bit role-playing adventure seen from high above at a slight angle, in endless summer, gold and turquoise under a noon sun. All flat #ecd9a0 areas are winding open clearings of smooth packed pale sandy path ground, with natural soft edges, and the #fff3cf line is a pale raked shell track running along them: keep them exactly as wide, open, plain, empty and easy to see. Everything in #b5672e is orange sandstone cliffs, palms and cactus, thick and impossible to walk through. Bright blue areas are bright turquoise sea water. The red box is a tiny beach village of three white huts with striped awnings, filling the box. No characters, no other buildings, no signs, no grid lines, no text.",
+ "model": "OpenAI gpt-image (built-in ImageGen)"
+}

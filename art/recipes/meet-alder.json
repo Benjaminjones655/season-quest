@@ -1,0 +1,8 @@
+{
+ "refs": [
+  "art/src/title.png",
+  "art/src/harbor.png"
+ ],
+ "prompt": "16-bit Sega Genesis fantasy adventure pixel art, rounded friendly characters, dark colored outlines, two or three shades per color, bright storybook colors, clear shapes. No text, nothing scary. Use the references only for style and for the look of the copper-haired boy in green tunic and short blue cape with a wooden sword and the young girl mage Posy with dark curls, round glasses, purple robe and floppy purple hat. A story picture in a harbor village where everything is faded gray and colorless: gray cottages, gray sea, gray sky. In the middle stands a kindly very old wizard named Alder: tall and a little stooped, long snow-white beard down to his belt, bushy white eyebrows, rosy cheeks, twinkling eyes, a soft pointed forest-green hat with a small golden acorn, a mossy green robe with golden leaf trim, and a tall gnarled wooden staff with a softly glowing golden lantern, the only warm bright colors in the picture glowing around his golden lantern. He arrives at a cottage door, smiling, one hand raised in greeting, and the boy and Posy look up at him in wonder. All three are large and whole in the picture. Landscape 3:2, edge to edge, one single full-screen picture with no frame, no panels, no text.",
+ "model": "OpenAI gpt-image (built-in ImageGen)"
+}

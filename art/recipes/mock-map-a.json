@@ -1,0 +1,9 @@
+{
+  "prompt": "Landscape 1536 x 1024, 3:2. One original game screenshot, edge to edge, no hardware, no frame. 16-bit Sega Genesis fantasy adventure pixel art, chunky square pixels, dark colored outlines, two or three shades per color, bright saturated storybook colors, rounded friendly characters. Nothing scary.\nA game screen from a gentle turn-based strategy adventure, seen from above at a slight angle. A spring meadow map, 10 squares across and 10 squares down, every square the same size, fills the middle of the picture; more meadow and trees fill the far left and right. Short green grass, a few round blossom trees, a small patch of brown mud, a blue stream along the bottom left. A boy hero with messy copper hair, a green tunic, a short blue cape and a wooden sword stands on the left side of the map. The squares he can walk to glow soft blue. Two round brown mud blobs, each with a pink flower on its head, doze on the right side. Each character fills about one square and is a little taller than it. The ground is plain and easy to read. No text, no letters, no numbers, no buttons.\nStraight square grid aligned with the edges of the screen, orthographic, no perspective or isometric diamonds. The square board occupies the center two thirds of the image width, full height. Keep its subtle grid legible across the grass. Make the blue area a single stair-stepped cluster of translucent glowing square cells around the boy, reaching towards the blobs. No other characters or UI.",
+  "refs": [],
+  "aspect": "3:2",
+  "size": "1536x1024",
+  "model": "OpenAI gpt-image (built-in ImageGen, version unspecified)",
+  "out": "art/style/mocks/map-a.png",
+  "note": "Style study only. Use as a visual reference for new artwork."
+}

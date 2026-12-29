@@ -1,0 +1,7 @@
+{
+ "refs": [
+  "art/src/globes.png"
+ ],
+ "prompt": "16-bit Sega Genesis fantasy adventure pixel art, rounded friendly characters, dark colored outlines, two or three shades per color, bright storybook colors, clear shapes. No text, nothing scary. A shop screen for a 16-bit role-playing adventure: inside a cosy village weapon shop. Behind a wide wooden counter across the upper middle stands a jolly round blacksmith woman with rolled sleeves, a leather apron and red bandana. On the wall behind hang wooden swords, wands, a bow and round shields. Characters shown from the waist up within the top half of the picture. The lower half of the picture is only a plain dark warm wooden counter front and floor, empty and quiet. Landscape 3:2, edge to edge, one single full-screen picture with no frame, no panels, no text.",
+ "model": "OpenAI gpt-image (built-in ImageGen)"
+}

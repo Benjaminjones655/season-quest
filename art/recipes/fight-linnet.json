@@ -1,0 +1,40 @@
+{
+ "cols": 5,
+ "rows": 3,
+ "names": [
+  "linnet-0-ready",
+  "linnet-1-ready",
+  "linnet-2-ready",
+  "linnet-3-ready",
+  "linnet-4-ready",
+  "linnet-0-attack",
+  "linnet-1-attack",
+  "linnet-2-attack",
+  "linnet-3-attack",
+  "linnet-4-attack",
+  "linnet-0-cheer",
+  "linnet-1-cheer",
+  "linnet-2-cheer",
+  "linnet-3-cheer",
+  "linnet-4-cheer"
+ ],
+ "height": {
+  "linnet-0": 104,
+  "linnet-1": 104,
+  "linnet-2": 104,
+  "linnet-3": 104,
+  "linnet-4": 104
+ },
+ "flat": [],
+ "colors": 36,
+ "tol": 92,
+ "specks": 2,
+ "pocket": 24,
+ "sheet": "fight-linnet.png",
+ "refs": [
+  "art/src/meet-linnet.png",
+  "art/src/friends.png"
+ ],
+ "prompt": "16-bit Sega Genesis fantasy adventure pixel art, rounded friendly characters, dark colored outlines, two or three shades per color, bright storybook colors, clear shapes. No text, nothing scary. Use the reference only for pixel style, outline and palette. A clean sprite sheet on a perfectly uniform pure bright magenta #FF00FF background with no ground shadows, no grid lines, no scene and no labels. Exactly 5 columns by 3 rows of equal cells, 15 separate sprites, landscape 3:2. Every sprite is centred in its own cell, fills at most 75 percent of it, never touches or crosses into a neighbour, and its whole silhouette is visible. Chunky crisp pixels. Large detailed battle sprites of one character, a tall slim elf with a long silver-blond braid, green leaf cloak and a curved bow with round-tipped arrows, facing RIGHT, the same scale in every cell. Each column is the same character in a different costume. Column 1: a simple green tunic. Column 2: Longbow: a very tall bow and a feathered green hat. Column 3: Quickbow: a short red bow, red scarf and light leather armour. Column 4: Storm Archer: gold trimmed blue armour, storm-cloud cloak and a glowing blue bow. Column 5: Moon Archer: gold trimmed white armour, night sky cloak and a glowing crescent moon bow. Row 1: ready stance facing right. Row 2: with the bow fully drawn, facing right. Row 3: cheering happily.",
+ "model": "OpenAI gpt-image (built-in ImageGen)"
+}

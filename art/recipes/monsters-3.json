@@ -1,0 +1,57 @@
+{
+ "cols": 4,
+ "rows": 4,
+ "names": [
+  "gourdling-map",
+  "gourdling-hop",
+  "gourdling-ready",
+  "gourdling-bonk",
+  "leafcrow-map",
+  "leafcrow-hop",
+  "leafcrow-ready",
+  "leafcrow-bonk",
+  "slinger-map",
+  "slinger-hop",
+  "slinger-ready",
+  "slinger-bonk",
+  "scarecrow-map",
+  "scarecrow-hop",
+  "scarecrow-ready",
+  "scarecrow-bonk"
+ ],
+ "height": {
+  "gourdling-ready": 82,
+  "gourdling-bonk": 82,
+  "leafcrow-ready": 74,
+  "leafcrow-bonk": 74,
+  "slinger-ready": 80,
+  "slinger-bonk": 80,
+  "scarecrow-ready": 110,
+  "scarecrow-bonk": 110,
+  "gourdling": 23,
+  "leafcrow": 21,
+  "slinger": 23,
+  "scarecrow": 38,
+  "gourdling-hop": 26,
+  "leafcrow-hop": 22,
+  "slinger-hop": 26,
+  "scarecrow-hop": 43
+ },
+ "flat": [],
+ "colors": 36,
+ "tol": 92,
+ "specks": {
+  "default": 2,
+  "gourdling-hop": 60,
+  "leafcrow-hop": 60,
+  "slinger-hop": 60,
+  "scarecrow-hop": 60
+ },
+ "pocket": 24,
+ "sheet": "monsters-3.png",
+ "refs": [
+  "art/src/mudlumps.png"
+ ],
+ "prompt": "16-bit Sega Genesis fantasy adventure pixel art, rounded friendly characters, dark colored outlines, two or three shades per color, bright storybook colors, clear shapes. No text, nothing scary. Use the reference only for pixel style, outline and palette. A clean sprite sheet on a perfectly uniform pure bright magenta #FF00FF background with no ground shadows, no grid lines, no scene and no labels. Exactly 4 columns by 4 rows of equal cells, 16 separate sprites, landscape 3:2. Every sprite is centred in its own cell, fills at most 75 percent of it, never touches or crosses into a neighbour, and its whole silhouette is visible. Chunky crisp pixels. Cute storybook monsters, one kind per row, nothing scary. Row 1: a pumpkin with little legs and a friendly carved grin. Row 2: a plump bird made of red and orange leaves, flapping. Row 3: a round squirrel-shaped acorn creature holding a wooden spoon catapult. Row 4: a large floppy patched scarecrow with a straw hat and button smile. Columns in every row: 1 a simple small chibi map version facing the viewer, 2 the same small version hopping, 3 a large detailed battle version facing LEFT ready, 4 the large battle version facing LEFT lunging playfully to bonk.",
+ "model": "OpenAI gpt-image (built-in ImageGen)"
+}

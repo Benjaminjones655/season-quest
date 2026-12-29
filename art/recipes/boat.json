@@ -1,0 +1,12 @@
+{
+  "refs": [
+    "art/src/boat-block.png",
+    "art/style/mocks/fight-a.png"
+  ],
+  "prompt": "16-bit Sega Genesis fantasy adventure pixel art, rounded friendly characters, dark colored outlines, two or three shades per color, bright storybook colors, clear shapes. No text, nothing scary. Landscape 1536x1024, 3:2. The first picture is the exact layout: copy its bands and boxes in the same places. Inside the outlined boxes paint only plain ground or unobstructed scenery. Use the second picture only for style. Omit the box outlines completely, no visible guides. Edge to edge original chunky pixel art. Two best friends: smiling boy with tousled copper hair, green tunic, short royal blue cape and wooden toy sword, and a girl mage with dark curls, round spectacles, oversized floppy purple pointed hat with gold band, purple robe and star wand. Close shot of both together in one beautiful little wooden rowboat facing towards the right, splashing oars in the glittering blue sea, the boy rowing, the girl pointing to a faraway island with a crooked purple tower and pink blossom trees at right. Blue sky with big white clouds. Excited faces, full boat in view, a lively diagonal composition.",
+  "model": "OpenAI gpt-image (built-in ImageGen)",
+  "source": "art/src/boat.png",
+  "width": 360,
+  "height": 240,
+  "filter": "box (area)"
+}

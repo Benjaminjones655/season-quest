@@ -1,0 +1,12 @@
+{
+  "refs": [
+    "art/src/hillside-block.png",
+    "art/duel.png"
+  ],
+  "prompt": "16-bit Sega Genesis fantasy adventure pixel art, rounded friendly characters, dark colored outlines, two or three shades per color, bright storybook colors, clear shapes. No text, nothing scary. Landscape 3:2 game painting 1536x1024. The first picture is the exact layout: copy its bands and boxes in the same places. Inside the outlined boxes paint only plain ground or unobstructed scenery. Use the second picture only for style. No visible guides, boxes, straight seams, grids or borders. Crisp chunky pixel clusters at 360 x 240 virtual resolution. No characters, buildings or UI. Low side view across Everspring meadow. Everything of interest in upper half: blue sky with big luminous white clouds parting after spring rain and a few faint diagonal rain streaks, distant purple mountains, a line of tiny dark teal treetops, distant pink cherry blossoms, one beautiful majestic big pink cherry tree on the far RIGHT edge at the top, some blossom branches from left. The horizon is ONLY one THIRD down from the TOP. The lower TWO THIRDS are a continuous gently sloped, foreshortened grassy hillside with bands of sunny meadow, painterly cool shadows, and close up little daisies, grasses and pink petals framing lower corners. Leave a broad quiet area of grass from 36 percent down to 55 percent down the picture for feet of two characters that will be added later. NO platforms and no lettering.",
+  "model": "OpenAI gpt-image (built-in ImageGen)",
+  "source": "art/src/hillside.png",
+  "width": 360,
+  "height": 240,
+  "filter": "box (area)"
+}

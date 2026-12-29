@@ -1,0 +1,50 @@
+{
+ "cols": 5,
+ "rows": 5,
+ "names": [
+  "moss-0-front",
+  "moss-0-step",
+  "moss-0-back",
+  "moss-0-side",
+  "moss-0-stride",
+  "moss-1-front",
+  "moss-1-step",
+  "moss-1-back",
+  "moss-1-side",
+  "moss-1-stride",
+  "moss-2-front",
+  "moss-2-step",
+  "moss-2-back",
+  "moss-2-side",
+  "moss-2-stride",
+  "moss-3-front",
+  "moss-3-step",
+  "moss-3-back",
+  "moss-3-side",
+  "moss-3-stride",
+  "moss-4-front",
+  "moss-4-step",
+  "moss-4-back",
+  "moss-4-side",
+  "moss-4-stride"
+ ],
+ "height": {
+  "moss-0": 27,
+  "moss-1": 27,
+  "moss-2": 27,
+  "moss-3": 27,
+  "moss-4": 27
+ },
+ "flat": [],
+ "colors": 36,
+ "tol": 92,
+ "specks": 2,
+ "pocket": 24,
+ "sheet": "walk-moss.png",
+ "refs": [
+  "art/src/meet-moss.png",
+  "art/src/friends.png"
+ ],
+ "prompt": "16-bit Sega Genesis fantasy adventure pixel art, rounded friendly characters, dark colored outlines, two or three shades per color, bright storybook colors, clear shapes. No text, nothing scary. Use the reference only for pixel style, outline and palette. A clean sprite sheet on a perfectly uniform pure bright magenta #FF00FF background with no ground shadows, no grid lines, no scene and no labels. Exactly 5 columns by 5 rows of equal cells, 25 separate sprites, landscape 3:2. Every sprite is centred in its own cell, fills at most 75 percent of it, never touches or crosses into a neighbour, and its whole silhouette is visible. Chunky crisp pixels. Tiny full-length big-headed map sprites of one character, an old tortoise monk standing upright with a mossy shell, saffron robe and a walking staff, the same size in every cell. Each row is the same character in a different costume. Row 1: a plain staff. Row 2: Staff Master: a red sash and a long iron-ringed staff. Row 3: Cloud Walker: white cloud-soft robe and a staff with a curl of cloud. Row 4: Grand Sage: gold trimmed emerald robe, wide straw hat and a staff with a glowing green gem. Row 5: Mountain Monk: gold trimmed stone-grey robe, prayer beads and a glowing stone hammer staff. Columns in every row: 1 facing the viewer standing, 2 facing the viewer mid-step with one foot up, 3 seen from behind standing, 4 side view facing RIGHT standing, 5 side view facing RIGHT mid-stride.",
+ "model": "OpenAI gpt-image (built-in ImageGen)"
+}

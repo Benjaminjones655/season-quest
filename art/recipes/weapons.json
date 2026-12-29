@@ -1,0 +1,52 @@
+{
+ "cols": 8,
+ "rows": 4,
+ "names": [
+  "sword-1",
+  "wand-1",
+  "axe-1",
+  "glove-1",
+  "charm-1",
+  "bow-1",
+  "staff-1",
+  "cannon-1",
+  "sword-2",
+  "wand-2",
+  "axe-2",
+  "glove-2",
+  "charm-2",
+  "bow-2",
+  "staff-2",
+  "cannon-2",
+  "sword-3",
+  "wand-3",
+  "axe-3",
+  "glove-3",
+  "charm-3",
+  "bow-3",
+  "staff-3",
+  "cannon-3",
+  "sword-4",
+  "wand-4",
+  "axe-4",
+  "glove-4",
+  "charm-4",
+  "bow-4",
+  "staff-4",
+  "cannon-4"
+ ],
+ "height": 24,
+ "flat": [
+  "bow"
+ ],
+ "colors": 36,
+ "tol": 92,
+ "specks": 2,
+ "pocket": 24,
+ "sheet": "weapons.png",
+ "refs": [
+  "art/src/icons.png"
+ ],
+ "prompt": "16-bit Sega Genesis fantasy adventure pixel art, rounded friendly characters, dark colored outlines, two or three shades per color, bright storybook colors, clear shapes. No text, nothing scary. Use the reference only for pixel style, outline and palette. A clean sprite sheet on a perfectly uniform pure bright magenta #FF00FF background with no ground shadows, no grid lines, no scene and no labels. Exactly 8 columns by 4 rows of equal cells, 32 separate sprites, landscape 3:2. Every sprite is centred in its own cell, fills at most 75 percent of it, never touches or crosses into a neighbour, and its whole silhouette is visible. Chunky crisp pixels. Thirty-two bold simple weapon icons, friendly toy-like shapes with rounded ends. Columns left to right: sword, magic wand, axe, paw glove, feather charm necklace, bow, monk staff, stubby cannon. Rows: 1 bronze with a pink blossom; 2 bright steel with a golden sun; 3 deep red with an orange leaf; 4 icy blue crystal with a snowflake.",
+ "model": "OpenAI gpt-image (built-in ImageGen)"
+}

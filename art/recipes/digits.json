@@ -1,0 +1,50 @@
+{
+  "cols": 5,
+  "rows": 2,
+  "names": [
+    "n0",
+    "n1",
+    "n2",
+    "n3",
+    "n4",
+    "n5",
+    "n6",
+    "n7",
+    "n8",
+    "n9"
+  ],
+  "height": 21,
+  "flat": [
+    "n0",
+    "n1",
+    "n2",
+    "n3",
+    "n4",
+    "n5",
+    "n6",
+    "n7",
+    "n8",
+    "n9"
+  ],
+  "refs": [
+    "art/style/mocks/fight-a.png"
+  ],
+  "prompt": "16-bit Sega Genesis fantasy adventure pixel art, rounded friendly characters, dark colored outlines, two or three shades per color, bright storybook colors, clear shapes. No text, nothing scary. Use reference only for character design, palette and pixel style. Create a clean isolated sprite sheet, 5 columns by 2 rows, exactly 10 sprites, landscape ratio 5:2. Perfectly uniform pure bright magenta #FF00FF background everywhere, no shadows on ground, no grid lines, no scene, no labels. Leave ample empty magenta padding all around every sprite. Each sprite occupies at most 75 percent of its own equally spaced cell, entire silhouettes visible. Same scale per character, chunky crisp square pixels. Exception to no text: only the ten digits, bold solid dark indigo navy ink. Very legible chunky rounded arcade pixel font with thick uniform strokes. Free standing glyphs with NO decor, no shine, no frames, no shadows, no tiles. Top row exactly 0 1 2 3 4. Lower row exactly 5 6 7 8 9.",
+  "model": "OpenAI gpt-image (built-in ImageGen)",
+  "sheet": "digits.png",
+  "colors": 36,
+  "tol": 92,
+  "specks": 2,
+  "plain": [
+    "n0",
+    "n1",
+    "n2",
+    "n3",
+    "n4",
+    "n5",
+    "n6",
+    "n7",
+    "n8",
+    "n9"
+  ]
+}

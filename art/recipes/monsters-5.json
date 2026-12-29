@@ -1,0 +1,48 @@
+{
+ "cols": 4,
+ "rows": 3,
+ "names": [
+  "clockling-map",
+  "clockling-hop",
+  "clockling-ready",
+  "clockling-bonk",
+  "kite-map",
+  "kite-hop",
+  "kite-ready",
+  "kite-bonk",
+  "morwick-map",
+  "morwick-hop",
+  "morwick-ready",
+  "morwick-bonk"
+ ],
+ "height": {
+  "clockling-ready": 84,
+  "clockling-bonk": 84,
+  "kite-ready": 84,
+  "kite-bonk": 84,
+  "morwick-ready": 112,
+  "morwick-bonk": 112,
+  "clockling": 23,
+  "kite": 25,
+  "morwick": 36,
+  "clockling-hop": 27,
+  "kite-hop": 25,
+  "morwick-hop": 37
+ },
+ "flat": [],
+ "colors": 36,
+ "tol": 92,
+ "specks": {
+  "default": 2,
+  "clockling-hop": 60,
+  "kite-hop": 60,
+  "morwick-hop": 60
+ },
+ "pocket": 24,
+ "sheet": "monsters-5.png",
+ "refs": [
+  "art/src/mudlumps.png"
+ ],
+ "prompt": "16-bit Sega Genesis fantasy adventure pixel art, rounded friendly characters, dark colored outlines, two or three shades per color, bright storybook colors, clear shapes. No text, nothing scary. Use the reference only for pixel style, outline and palette. A clean sprite sheet on a perfectly uniform pure bright magenta #FF00FF background with no ground shadows, no grid lines, no scene and no labels. Exactly 4 columns by 3 rows of equal cells, 12 separate sprites, landscape 3:2. Every sprite is centred in its own cell, fills at most 75 percent of it, never touches or crosses into a neighbour, and its whole silhouette is visible. Chunky crisp pixels. Cute storybook monsters, one kind per row, nothing scary. Row 1: a round brass wind-up toy guard with a key in its back and a cog hat. Row 2: a striped flying kite with a cheerful face and long ribbon tail. Row 3: a tall thin vain wizard in plum robes with an enormous collar, purple hat, curled white beard and small snow globes on his belt, fussy and silly, not frightening. Columns in every row: 1 a simple small chibi map version facing the viewer, 2 the same small version hopping, 3 a large detailed battle version facing LEFT ready, 4 the large battle version facing LEFT lunging playfully to bonk.",
+ "model": "OpenAI gpt-image (built-in ImageGen)"
+}

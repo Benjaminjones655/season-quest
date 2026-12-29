@@ -1,0 +1,8 @@
+{
+ "refs": [
+  "art/src/cover-first.png"
+ ],
+ "out": "art/cover.png",
+ "prompt": "16-bit Sega Genesis fantasy adventure pixel art, rounded friendly characters, dark colored outlines, two or three shades per color, bright storybook colors, clear shapes. No text, nothing scary. Repaint the reference picture, the same characters, lettering, seasons, sprites and style, but zoomed out so that everything important is smaller and lower. The top fifth of the picture, across its whole width, is only open blue sky with small clouds: the gold two-word title \"Season Quest\" starts well below that, about a quarter of the way down, and is about half the width of the picture, centred. The boy, the girl and the old wizard stand together under the title, a little smaller than in the reference, shown to the waist. The left fifth of the picture is only simple blossom scenery. Landscape 3:2, edge to edge, no frame, no other text.",
+ "model": "OpenAI gpt-image (built-in ImageGen)"
+}

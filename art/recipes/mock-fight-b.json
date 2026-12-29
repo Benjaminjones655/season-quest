@@ -1,0 +1,9 @@
+{
+  "prompt": "Landscape 1536 x 1024, 3:2. One original game screenshot, edge to edge, no hardware, no frame. 16-bit pixel art like a gentle Super Nintendo fairy tale, chunky square pixels, warm brown outlines, soft pastel spring colors, very round, big-headed, cuddly characters. Nothing scary.\nThe big battle close-up from a gentle turn-based strategy adventure, seen from the side. On the left, large, a boy hero with messy copper hair, a green tunic, a short blue cape and a wooden sword, ready to swing, with a blank gold star above him. On the right, large, a friendly round brown mud blob with a pink flower on its head, a sleepy smile and a soft pink squashy patch on its tummy, with a blank round pink badge above it. Below them, three blank cream tiles in a row, the middle one with a gold outline. Behind them, a simple spring meadow with pink blossom trees and soft rain clouds. No text, no letters, no numbers.\nShow the two whole figures facing each other in a clear ready pose, on the same ground line. Keep both floating badges and all three equal-size choice tiles completely in frame. All five surfaces are empty. No other UI.",
+  "refs": [],
+  "aspect": "3:2",
+  "size": "1536x1024",
+  "model": "OpenAI gpt-image (built-in ImageGen, version unspecified)",
+  "out": "art/style/mocks/fight-b.png",
+  "note": "Style study only. Use as a visual reference for new artwork. The project copy omits certificate metadata containing a contact address. Image data is unchanged."
+}

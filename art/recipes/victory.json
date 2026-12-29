@@ -1,0 +1,12 @@
+{
+  "refs": [
+    "art/src/victory-block.png",
+    "art/style/mocks/fight-a.png"
+  ],
+  "prompt": "16-bit Sega Genesis fantasy adventure pixel art, rounded friendly characters, dark colored outlines, two or three shades per color, bright storybook colors, clear shapes. No text, nothing scary. Landscape 1536x1024, 3:2. The first picture is the exact layout: copy its bands and boxes in the same places. Inside the outlined boxes paint only plain ground or unobstructed scenery. Use the second picture only for style. Omit the box outlines completely, no visible guides. Edge to edge original chunky pixel art. Empty sunlit golden afternoon meadow. Light beams shining through fluffy pale gold clouds, distant teal hills, blossom boughs framing far edges and warm sunlit grass filling bottom half. Very simple quiet backdrop for heroes to be added later. NO people, characters, stars, tiles, badges or UI.",
+  "model": "OpenAI gpt-image (built-in ImageGen)",
+  "source": "art/src/victory.png",
+  "width": 360,
+  "height": 240,
+  "filter": "box (area)"
+}

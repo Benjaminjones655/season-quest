@@ -1,0 +1,48 @@
+{
+ "cols": 4,
+ "rows": 3,
+ "names": [
+  "snapper-map",
+  "snapper-hop",
+  "snapper-ready",
+  "snapper-bonk",
+  "sunbug-map",
+  "sunbug-hop",
+  "sunbug-ready",
+  "sunbug-bonk",
+  "king-map",
+  "king-hop",
+  "king-ready",
+  "king-bonk"
+ ],
+ "height": {
+  "snapper-ready": 72,
+  "snapper-bonk": 72,
+  "sunbug-ready": 74,
+  "sunbug-bonk": 74,
+  "king-ready": 104,
+  "king-bonk": 104,
+  "snapper": 20,
+  "sunbug": 21,
+  "king": 36,
+  "snapper-hop": 28,
+  "sunbug-hop": 24,
+  "king-hop": 42
+ },
+ "flat": [],
+ "colors": 36,
+ "tol": 92,
+ "specks": {
+  "default": 2,
+  "snapper-hop": 60,
+  "sunbug-hop": 60,
+  "king-hop": 60
+ },
+ "pocket": 24,
+ "sheet": "monsters-2.png",
+ "refs": [
+  "art/src/mudlumps.png"
+ ],
+ "prompt": "16-bit Sega Genesis fantasy adventure pixel art, rounded friendly characters, dark colored outlines, two or three shades per color, bright storybook colors, clear shapes. No text, nothing scary. Use the reference only for pixel style, outline and palette. A clean sprite sheet on a perfectly uniform pure bright magenta #FF00FF background with no ground shadows, no grid lines, no scene and no labels. Exactly 4 columns by 3 rows of equal cells, 12 separate sprites, landscape 3:2. Every sprite is centred in its own cell, fills at most 75 percent of it, never touches or crosses into a neighbour, and its whole silhouette is visible. Chunky crisp pixels. Cute storybook monsters, one kind per row, nothing scary. Row 1: a round red-orange sand crab with big silly claws. Row 2: a fat shiny golden beetle hovering on tiny wings. Row 3: a very large crab wearing a sandcastle as a crown. Columns in every row: 1 a simple small chibi map version facing the viewer, 2 the same small version hopping, 3 a large detailed battle version facing LEFT ready, 4 the large battle version facing LEFT lunging playfully to bonk.",
+ "model": "OpenAI gpt-image (built-in ImageGen)"
+}

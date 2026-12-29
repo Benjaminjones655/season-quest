@@ -1,0 +1,7 @@
+{
+ "refs": [
+  "art/src/hillside.png"
+ ],
+ "prompt": "16-bit Sega Genesis fantasy adventure pixel art, rounded friendly characters, dark colored outlines, two or three shades per color, bright storybook colors, clear shapes. No text, nothing scary. Use the reference only for its exact composition, horizon height and pixel style. An empty battle close-up backdrop, a grand plum stone tower hall: tall coloured windows of four seasons along the back wall, brass cogs, plain lilac stone floor. Horizon in the upper third. The lower two thirds are plain quiet ground. Decorations only at the far left and far right edges. No characters. Landscape 3:2, edge to edge, one single full-screen picture with no frame, no panels, no text.",
+ "model": "OpenAI gpt-image (built-in ImageGen)"
+}

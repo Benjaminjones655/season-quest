@@ -1,0 +1,31 @@
+{
+  "name": "groundwork",
+  "cols": 3,
+  "rows": 1,
+  "names": [
+    "-",
+    "-",
+    "-"
+  ],
+  "height": {
+    "edge": 24,
+    "cherry": 28,
+    "puddle": 16
+  },
+  "flat": [
+    "edge"
+  ],
+  "plain": [
+    "edge"
+  ],
+  "refs": [
+    "art/clearing.png"
+  ],
+  "prompt": "16-bit Sega Genesis fantasy adventure pixel art, rounded friendly characters, dark colored outlines, two or three shades per color, bright storybook colors, clear shapes. No text, nothing scary. Three isolated pixel game pieces on a perfectly uniform pure hot magenta #FF00FF background. One very wide landscape sprite sheet with three equal square cells arranged horizontally in just ONE row, exactly one item per cell, centred with plenty of empty margin in each. No dividers, no scenery, nothing overlapping. Left third: one simple hollow perfectly square frame OUTLINE. A thin, pure, solid, deep pine green stroke. Each edge is exactly straight, thickness 1/24 of the square side or 4 percent, non-rounded corners. Inside the outline is empty hot magenta like the background, absolutely nothing else. Middle third: one beautiful little pink blossom tree with brown trunk at the same angle and same vibrant pink foliage and art style as in reference. Right third: a small wide irregular chocolate brown patch of squelchy brown mud with darker rim, tiny stars of light and highlights on the shiny mud, little brown pebbles, like a lumpy muddy puddle. No grasses, no water. No shadows. Big clear details readable on a very small game screen.",
+  "model": "OpenAI gpt-image (built-in ImageGen)",
+  "sheet": "groundwork.png",
+  "tol": 92,
+  "colors": 30,
+  "specks": 2,
+  "note": "First Meadow preview sheet. Kept as a style reference for later sheets; nothing on it ships."
+}

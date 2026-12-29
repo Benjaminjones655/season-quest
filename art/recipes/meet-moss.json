@@ -1,0 +1,8 @@
+{
+ "refs": [
+  "art/src/title.png",
+  "art/src/globes.png"
+ ],
+ "prompt": "16-bit Sega Genesis fantasy adventure pixel art, rounded friendly characters, dark colored outlines, two or three shades per color, bright storybook colors, clear shapes. No text, nothing scary. Use the references only for style and for the look of the copper-haired boy Rowan in green tunic and short blue cape with a wooden sword and the young girl mage Posy with dark curls, round glasses, purple robe and floppy purple hat. A story picture of a quiet autumn garden with raked gravel and pumpkins: an old tortoise monk in a saffron robe with a mossy shell and a walking staff bows gently to Rowan and Posy. Landscape 3:2, edge to edge, one single full-screen picture with no frame, no panels, no text.",
+ "model": "OpenAI gpt-image (built-in ImageGen)"
+}

@@ -1,0 +1,12 @@
+{
+  "refs": [
+    "art/src/clearing-block.png",
+    "art/meadow.png"
+  ],
+  "prompt": "16-bit Sega Genesis fantasy adventure pixel art, rounded friendly characters, dark colored outlines, two or three shades per color, bright storybook colors, clear shapes. No text, nothing scary. Landscape 3:2 game painting 1536x1024. The first picture is the exact layout: copy its bands and boxes in the same places. Inside the outlined boxes paint only plain ground or unobstructed scenery. Use the second picture only for style. No visible guides, boxes, straight seams, grids or borders. Crisp chunky pixel clusters at 360 x 240 virtual resolution. No characters, buildings or UI. Top down overhead JRPG map. ONE lush uninterrupted lime-green spring meadow, delightful fine scale tiny grass clumps, small soft organic patches of darker grass, dandelions, sparse tiny white daisy clusters and scattered pink petals evenly distributed on the WHOLE image including the middle. Low contrast around the center, lots of free grassy space. No walls. Near the two outer edges scatter a few natural clumps of small pink flowering trees and compact green oaks with tiny rounded shrubs, pebbles and little ferns. Each tree about one fifteenth of the picture width, small, not large. Leave some grassy gaps between clumps. Tree trunks grounded by short cool shadows. No top border. Water only where blue appears in the first image: a shallow glimmering blue lake occupies the bottom left 43% of the bottom 10% strip of the picture, out of frame at the bottom and left edges, soft irregular horizontal shore with a few small smooth rocks, reeds and white ripples. It must touch the bottom edge. Bright spring colors, a continuous landscape made from one consistent scale of pixel art.",
+  "model": "OpenAI gpt-image (built-in ImageGen)",
+  "source": "art/src/clearing.png",
+  "width": 360,
+  "height": 240,
+  "filter": "box (area)"
+}

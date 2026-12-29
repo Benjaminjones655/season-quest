@@ -1,0 +1,52 @@
+{
+ "cols": 5,
+ "rows": 5,
+ "names": [
+  "bristle-0-front",
+  "bristle-0-step",
+  "bristle-0-back",
+  "bristle-0-side",
+  "bristle-0-stride",
+  "bristle-1-front",
+  "bristle-1-step",
+  "bristle-1-back",
+  "bristle-1-side",
+  "bristle-1-stride",
+  "bristle-2-front",
+  "bristle-2-step",
+  "bristle-2-back",
+  "bristle-2-side",
+  "bristle-2-stride",
+  "bristle-3-front",
+  "bristle-3-step",
+  "bristle-3-back",
+  "bristle-3-side",
+  "bristle-3-stride",
+  "bristle-4-front",
+  "bristle-4-step",
+  "bristle-4-back",
+  "bristle-4-side",
+  "bristle-4-stride"
+ ],
+ "height": {
+  "bristle-0": 27,
+  "bristle-1": 27,
+  "bristle-2": 27,
+  "bristle-3": 27,
+  "bristle-4": 27
+ },
+ "flat": [
+  "bristle"
+ ],
+ "colors": 36,
+ "tol": 48,
+ "specks": 2,
+ "pocket": 24,
+ "sheet": "walk-bristle.png",
+ "refs": [
+  "art/src/meet-bristle.png",
+  "art/src/friends.png"
+ ],
+ "prompt": "16-bit Sega Genesis fantasy adventure pixel art, rounded friendly characters, dark colored outlines, two or three shades per color, bright storybook colors, clear shapes. No text, nothing scary. Use the reference only for pixel style, outline and palette. A clean sprite sheet on a perfectly uniform pure bright magenta #FF00FF background with no ground shadows, no grid lines, no scene and no labels. Exactly 5 columns by 5 rows of equal cells, 25 separate sprites, landscape 3:2. Every sprite is centred in its own cell, fills at most 75 percent of it, never touches or crosses into a neighbour, and its whole silhouette is visible. Chunky crisp pixels. Tiny full-length big-headed map sprites of one character, a stout badger standing upright with a red scarf and big paws with short round claws, the same size in every cell. Each row is the same character in a different costume. Row 1: only the red scarf. Row 2: Brawler: brown boxing wraps and a red headband. Row 3: Burrower: a miner helmet with a lamp and leather harness. Row 4: Thunder Badger: gold trimmed yellow armour with a lightning symbol and glowing yellow gloves. Row 5: Shadow Badger: gold trimmed dark violet ninja suit with a moon symbol and glowing violet gloves. Columns in every row: 1 facing the viewer standing, 2 facing the viewer mid-step with one foot up, 3 seen from behind standing, 4 side view facing RIGHT standing, 5 side view facing RIGHT mid-stride.",
+ "model": "OpenAI gpt-image (built-in ImageGen)"
+}

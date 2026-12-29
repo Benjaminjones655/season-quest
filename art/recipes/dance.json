@@ -1,0 +1,12 @@
+{
+  "refs": [
+    "art/src/dance-block.png",
+    "art/style/mocks/fight-a.png"
+  ],
+  "prompt": "16-bit Sega Genesis fantasy adventure pixel art, rounded friendly characters, dark colored outlines, two or three shades per color, bright storybook colors, clear shapes. No text, nothing scary. Landscape 1536x1024, 3:2. The first picture is the exact layout: copy its bands and boxes in the same places. Inside the outlined boxes paint only plain ground or unobstructed scenery. Use the second picture only for style. Omit the box outlines completely, no visible guides. Edge to edge original chunky pixel art. Four little season sprites in a joyful circle dance floating above a rolling meadow. Four distinct glowing tiny children fully dressed in leaf tunics, one pink cherry blossom hair, one sunny golden, one red maple, one icy blue with snowflake crown. Show all four big and distinct against a clear sky in one magical circular swirl of flowers, sunbeams, leaves and snow. No other characters.",
+  "model": "OpenAI gpt-image (built-in ImageGen)",
+  "source": "art/src/dance.png",
+  "width": 360,
+  "height": 240,
+  "filter": "box (area)"
+}

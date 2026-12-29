@@ -1,0 +1,60 @@
+{
+  "music": "battle",
+  "about": "The shots in art/trailer.webm, in order. Real play by tests/player.js, drawn at 30 frames a second.",
+  "shots": [
+    {
+      "name": "Rowan solves 3 plus 3 and pops a Mudlump",
+      "beat": "hook",
+      "word": "meadow",
+      "seconds": 4.2
+    },
+    {
+      "name": "Alder the wizard asks for help, with his voice",
+      "beat": "world",
+      "word": "start",
+      "seconds": 4.4
+    },
+    {
+      "name": "Walking First Meadow",
+      "beat": "place",
+      "word": "brook",
+      "seconds": 3
+    },
+    {
+      "name": "A quarry battle: range, target and a take-away sum",
+      "beat": "action",
+      "word": "quarry",
+      "seconds": 4.6
+    },
+    {
+      "name": "Buying better gear",
+      "beat": "place",
+      "word": "quarry",
+      "seconds": 3.5
+    },
+    {
+      "name": "A fall battle",
+      "beat": "place",
+      "word": "ridge",
+      "seconds": 3.8
+    },
+    {
+      "name": "Level up, with stats and the bag",
+      "beat": "surprise",
+      "word": "woods",
+      "seconds": 3.4
+    },
+    {
+      "name": "A times sum in the snow",
+      "beat": "best",
+      "word": "lake",
+      "seconds": 4.2
+    },
+    {
+      "name": "Title",
+      "beat": "title",
+      "word": "",
+      "seconds": 3.2
+    }
+  ]
+}

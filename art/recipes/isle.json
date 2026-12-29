@@ -1,0 +1,12 @@
+{
+  "refs": [
+    "art/src/isle-block.png",
+    "art/style/mocks/fight-a.png"
+  ],
+  "prompt": "16-bit Sega Genesis fantasy adventure pixel art, rounded friendly characters, dark colored outlines, two or three shades per color, bright storybook colors, clear shapes. No text, nothing scary. Landscape 1536x1024, 3:2. The first picture is the exact layout: copy its bands and boxes in the same places. Inside the outlined boxes paint only plain ground or unobstructed scenery. Use the second picture only for style. Omit the box outlines completely, no visible guides. Edge to edge original chunky pixel art. View from the ocean of a single magical island rising against a bright morning sky, framed by retreating grey clouds. A narrow crooked purple wizard tower with a bent spire crowns the centre. On this one island see four distinct bright regions side by side: pink blossom wood, golden beach, red maple forest and sparkling snowy blue mountains. Sunlight coming through cloud gap strikes the island reflected in blue waves. No people, no boats.",
+  "model": "OpenAI gpt-image (built-in ImageGen)",
+  "source": "art/src/isle.png",
+  "width": 360,
+  "height": 240,
+  "filter": "box (area)"
+}

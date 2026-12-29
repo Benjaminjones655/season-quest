@@ -1,0 +1,37 @@
+{
+  "cols": 3,
+  "rows": 2,
+  "names": [
+    "-",
+    "-",
+    "arrow",
+    "pause-play",
+    "pause-exit",
+    "-"
+  ],
+  "height": {
+    "pad": 20,
+    "confirm": 19,
+    "arrow": 12,
+    "pause-play": 51,
+    "pause-exit": 51,
+    "plus": 14
+  },
+  "flat": [
+    "pad",
+    "plus",
+    "arrow"
+  ],
+  "refs": [
+    "art/style/mocks/fight-a.png"
+  ],
+  "prompt": "16-bit Sega Genesis fantasy adventure pixel art, rounded friendly characters, dark colored outlines, two or three shades per color, bright storybook colors, clear shapes. No text, nothing scary. Use reference only for character design, palette and pixel style. Create a clean isolated sprite sheet, 3 columns by 2 rows, exactly 6 sprites, landscape ratio 3:2. Perfectly uniform pure bright magenta #FF00FF background everywhere, no shadows on ground, no grid lines, no scene, no labels. Leave ample empty magenta padding all around every sprite. Each sprite occupies at most 75 percent of its own equally spaced cell, entire silhouettes visible. Same scale per character, chunky crisp square pixels. Six separate game control icons. Top row: charcoal gray cross shaped D-pad with white direction tips, shiny round red button bearing one white uppercase A (only letter allowed), yellow arrow pointing RIGHT. Bottom row: chunky circular wooden golden medallion with large emerald play triangle facing RIGHT, matching medallion with red roofed cottage, standalone heavy dark navy arithmetic plus sign. No other glyphs.",
+  "model": "OpenAI gpt-image (built-in ImageGen)",
+  "sheet": "controls.png",
+  "colors": 36,
+  "tol": 92,
+  "specks": 2,
+  "mirror": {
+    "back": "arrow"
+  }
+}

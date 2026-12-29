@@ -1,0 +1,40 @@
+{
+ "cols": 5,
+ "rows": 3,
+ "names": [
+  "moss-0-ready",
+  "moss-1-ready",
+  "moss-2-ready",
+  "moss-3-ready",
+  "moss-4-ready",
+  "moss-0-attack",
+  "moss-1-attack",
+  "moss-2-attack",
+  "moss-3-attack",
+  "moss-4-attack",
+  "moss-0-cheer",
+  "moss-1-cheer",
+  "moss-2-cheer",
+  "moss-3-cheer",
+  "moss-4-cheer"
+ ],
+ "height": {
+  "moss-0": 104,
+  "moss-1": 104,
+  "moss-2": 104,
+  "moss-3": 104,
+  "moss-4": 104
+ },
+ "flat": [],
+ "colors": 36,
+ "tol": 92,
+ "specks": 2,
+ "pocket": 24,
+ "sheet": "fight-moss.png",
+ "refs": [
+  "art/src/meet-moss.png",
+  "art/src/friends.png"
+ ],
+ "prompt": "16-bit Sega Genesis fantasy adventure pixel art, rounded friendly characters, dark colored outlines, two or three shades per color, bright storybook colors, clear shapes. No text, nothing scary. Use the reference only for pixel style, outline and palette. A clean sprite sheet on a perfectly uniform pure bright magenta #FF00FF background with no ground shadows, no grid lines, no scene and no labels. Exactly 5 columns by 3 rows of equal cells, 15 separate sprites, landscape 3:2. Every sprite is centred in its own cell, fills at most 75 percent of it, never touches or crosses into a neighbour, and its whole silhouette is visible. Chunky crisp pixels. Large detailed battle sprites of one character, an old tortoise monk standing upright with a mossy shell, saffron robe and a walking staff, facing RIGHT, the same scale in every cell. Each column is the same character in a different costume. Column 1: a plain staff. Column 2: Staff Master: a red sash and a long iron-ringed staff. Column 3: Cloud Walker: white cloud-soft robe and a staff with a curl of cloud. Column 4: Grand Sage: gold trimmed emerald robe, wide straw hat and a staff with a glowing green gem. Column 5: Mountain Monk: gold trimmed stone-grey robe, prayer beads and a glowing stone hammer staff. Row 1: ready stance facing right. Row 2: striking forward with the staff, facing right. Row 3: cheering happily.",
+ "model": "OpenAI gpt-image (built-in ImageGen)"
+}

@@ -1,0 +1,35 @@
+{
+  "cols": 3,
+  "rows": 2,
+  "names": [
+    "-",
+    "-",
+    "button",
+    "-",
+    "-",
+    "crosspad"
+  ],
+  "height": {
+    "shrug": 88,
+    "belly": 15,
+    "button": 24,
+    "herohead": 17,
+    "mudhead": 16,
+    "crosspad": 22
+  },
+  "tol": 92,
+  "specks": 2,
+  "plain": [
+    "belly"
+  ],
+  "flat": [
+    "crosspad"
+  ],
+  "colors": 32,
+  "refs": [
+    "art/style/mocks/fight-a.png"
+  ],
+  "prompt": "16-bit Sega Genesis fantasy adventure pixel art, rounded friendly characters, dark colored outlines, two or three shades per color, bright storybook colors, clear shapes. No text, nothing scary. Use the reference as the design and style guide. Make a landscape pixel art sprite sheet with exactly three evenly spaced columns by two rows on completely uniform pure hot magenta #FF00FF background. Six distinct isolated game sprites, each centred in its own equal-size cell with at least 15% empty space around it. No shadows, labels or lines. Top row: (1) full body same copper hair boy in green tunic and blue cape from reference, with empty hands raised palms up, shoulders lifted, puzzled sheepish smile, shrugging after a miss. (2) ONLY one small isolated pale salmon pink squishy belly patch like on the mud creature in reference, a wide irregular oval with small round lobes, no eyes or other features. (3) Perfectly round red controller button with one large bold clearly legible white capital \"A\" centred, the sole exception to no text, unobscured by highlights. Bottom row: (1) close cropped portrait of smiling copper-haired boy's head, only head facing right. (2) sleepy smiling brown mud blob face with pink flower on head. (3) chunky dark navy cross shaped D-pad with four white arrowheads on the arms pointing outwards. Strong outlines clean chunky pixel shapes. No other objects.",
+  "sheet": "reactions.png",
+  "model": "OpenAI gpt-image (built-in ImageGen)"
+}

@@ -1,0 +1,14 @@
+{
+ "map": [
+  24,
+  16,
+  3,
+  0
+ ],
+ "refs": [
+  "art/src/battle-9-block.png",
+  "art/style/mocks/map-a.png"
+ ],
+ "prompt": "16-bit Sega Genesis fantasy adventure pixel art, rounded friendly characters, dark colored outlines, two or three shades per color, bright storybook colors, clear shapes. No text, nothing scary. The FIRST picture is the exact layout: copy its shapes, edges and boxes in exactly the same places and sizes, edge to edge, landscape 3:2, but give every patch a natural hand-painted shoreline or border instead of a flat edge. Use the second picture only for pixel style. A battlefield map for a turn-based strategy game seen from high above at a slight angle, in endless winter night, blue and violet with soft starlight. flat #b9d4ea areas are smooth pale blue packed ice and swept snow, plain and quiet with only a few tiny details; #f6fbff areas are deep fluffy white snow drifts with bumps and blue shadows, clearly lumpy; every brown triangle is one icy blue rocky hill filling just that spot; bright blue areas are dark blue frozen-edged lake water. The #3f4a86 band around the outside is snowy violet-blue fir forest and icy cliffs, kept inside that band. Do not add any other trees, rocks, paths or water. No grid lines, no characters, no buildings, no text.",
+ "model": "OpenAI gpt-image (built-in ImageGen)"
+}

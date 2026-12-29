@@ -1,0 +1,5 @@
+{
+ "out": "art/maps-2.png",
+ "prompt": "Maps and story pictures on one sheet: world-4, battle-9, battle-10, town-4, wild-4, world-5, battle-11, battle-12, town-5, wild-5, dance, globes, harbor, meet-alder, ask-alder, boat, meet-thimble, meet-bristle, meet-ember, meet-linnet, meet-moss, meet-crank, free-spring, free-summer, free-fall, free-winter, end-morwick, end-dance, end-home, hillside, duel-2, duel-3, duel-4, duel-5, shop-weapon, shop-item, shrine, victory. Each has its own recipe with its prompt.",
+ "model": "OpenAI gpt-image (built-in ImageGen), packed by tools/pack.py"
+}

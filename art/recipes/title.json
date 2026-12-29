@@ -1,0 +1,13 @@
+{
+  "refs": [
+    "art/src/title-block.png",
+    "art/style/mocks/fight-a.png"
+  ],
+  "prompt": "16-bit Sega Genesis fantasy adventure pixel art, rounded friendly characters, dark colored outlines, two or three shades per color, bright storybook colors, clear shapes. No text, nothing scary. Landscape 1536x1024, 3:2. The first picture is the exact layout: copy its bands and boxes in the same places. Inside the outlined boxes paint only plain ground or unobstructed scenery. Use the second picture only for style. Omit the box outlines completely, no visible guides. Edge to edge original chunky pixel art. Title artwork. Exception to no text: draw the exact title \"Season Quest\" in enormous hand-pixelled gold and cream fantasy letters with deep indigo outline and dimensional amber shade, distinctive legible two-line wordmark in the top half, tiny leaf, blossom and snowflake flourishes. Two best friends: smiling boy with tousled copper hair, green tunic, short royal blue cape and wooden toy sword, and a girl mage with dark curls, round spectacles, oversized floppy purple pointed hat with gold band, purple robe and star wand. Show them big together in the lower centre looking out to the viewer excited, waist-up, surrounded by spring blossom branches, distant crooked purple tower on the green island, puffy white clouds. Keep the lower corners quiet. No other lettering or UI.",
+  "model": "OpenAI gpt-image (built-in ImageGen)",
+  "out": "art/title.png",
+  "source": "art/src/title.png",
+  "width": 360,
+  "height": 240,
+  "filter": "box (area)"
+}

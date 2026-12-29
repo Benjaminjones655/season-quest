@@ -1,0 +1,12 @@
+{
+  "name": "lakeside",
+  "refs": [
+    "art/src/valley.png"
+  ],
+  "prompt": "16-bit Sega Genesis fantasy adventure pixel art, rounded friendly characters, dark colored outlines, two or three shades per color, bright storybook colors, clear shapes. No text, nothing scary. Correct the unfinished shoreline of this overhead game painting. Preserve the scale, trees, open grass, colours, and exact composition. The bottom left lake is unfinished on its right side: replace the abrupt vertical cut with a beautiful natural curved bank continuing the existing shoreline. Wrap the little river rocks and tufts of reeds around the corner and all the way down to the bottom of the picture, leaving no exposed straight edge. Make the transition from water to grass wonderfully organic with little variations. The lake's right shore should curve toward bottom center. No square corners. Keep the shore at roughly 70 percent down the image. No new objects in the clearing. Edge to edge 3:2 landscape pixel art.",
+  "model": "OpenAI gpt-image (built-in ImageGen)",
+  "source": "art/src/lakeside.png",
+  "width": 360,
+  "height": 240,
+  "filter": "box (area)"
+}

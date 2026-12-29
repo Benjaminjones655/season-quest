@@ -1,0 +1,28 @@
+{
+ "cols": 4,
+ "rows": 2,
+ "names": [
+  "folk-elder",
+  "folk-fisher",
+  "folk-woodcutter",
+  "folk-innkeeper",
+  "folk-tinker",
+  "folk-girl",
+  "folk-boy",
+  "folk-grandma"
+ ],
+ "height": 26,
+ "flat": [
+  "folk-girl"
+ ],
+ "colors": 36,
+ "tol": 92,
+ "specks": 2,
+ "pocket": 24,
+ "sheet": "folk.png",
+ "refs": [
+  "art/src/friends.png"
+ ],
+ "prompt": "16-bit Sega Genesis fantasy adventure pixel art, rounded friendly characters, dark colored outlines, two or three shades per color, bright storybook colors, clear shapes. No text, nothing scary. Use the reference only for pixel style, outline and palette. A clean sprite sheet on a perfectly uniform pure bright magenta #FF00FF background with no ground shadows, no grid lines, no scene and no labels. Exactly 4 columns by 2 rows of equal cells, 8 separate sprites, landscape 3:2. Every sprite is centred in its own cell, fills at most 75 percent of it, never touches or crosses into a neighbour, and its whole silhouette is visible. Chunky crisp pixels. Eight tiny full-length big-headed village people, map sprites facing the viewer, same scale. In reading order: spring elder with flower crown and long beard; sunburnt fisherman with straw hat; autumn woodcutter woman with orange headscarf; winter innkeeper with woolly hat and mittens; tinker girl with brass goggles; little girl with pigtails; little boy with cap; grandmother with shawl.",
+ "model": "OpenAI gpt-image (built-in ImageGen)"
+}

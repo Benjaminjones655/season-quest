@@ -1,0 +1,50 @@
+{
+ "cols": 5,
+ "rows": 5,
+ "names": [
+  "thimble-0-front",
+  "thimble-0-step",
+  "thimble-0-back",
+  "thimble-0-side",
+  "thimble-0-stride",
+  "thimble-1-front",
+  "thimble-1-step",
+  "thimble-1-back",
+  "thimble-1-side",
+  "thimble-1-stride",
+  "thimble-2-front",
+  "thimble-2-step",
+  "thimble-2-back",
+  "thimble-2-side",
+  "thimble-2-stride",
+  "thimble-3-front",
+  "thimble-3-step",
+  "thimble-3-back",
+  "thimble-3-side",
+  "thimble-3-stride",
+  "thimble-4-front",
+  "thimble-4-step",
+  "thimble-4-back",
+  "thimble-4-side",
+  "thimble-4-stride"
+ ],
+ "height": {
+  "thimble-0": 24,
+  "thimble-1": 24,
+  "thimble-2": 24,
+  "thimble-3": 24,
+  "thimble-4": 24
+ },
+ "flat": [],
+ "colors": 36,
+ "tol": 92,
+ "specks": 2,
+ "pocket": 24,
+ "sheet": "walk-thimble.png",
+ "refs": [
+  "art/src/meet-thimble.png",
+  "art/src/friends.png"
+ ],
+ "prompt": "16-bit Sega Genesis fantasy adventure pixel art, rounded friendly characters, dark colored outlines, two or three shades per color, bright storybook colors, clear shapes. No text, nothing scary. Use the reference only for pixel style, outline and palette. A clean sprite sheet on a perfectly uniform pure bright magenta #FF00FF background with no ground shadows, no grid lines, no scene and no labels. Exactly 5 columns by 5 rows of equal cells, 25 separate sprites, landscape 3:2. Every sprite is centred in its own cell, fills at most 75 percent of it, never touches or crosses into a neighbour, and its whole silhouette is visible. Chunky crisp pixels. Tiny full-length big-headed map sprites of one character, a tiny gnome with a tall red hat, white beard to his knees and an axe twice his size with a big rounded blade, the same size in every cell. Each row is the same character in a different costume. Row 1: a simple brown tunic. Row 2: Axe Master: steel shoulder plates and a double-bladed rounded axe. Row 3: Ironboots: huge iron boots and an iron-banded hat. Row 4: Oak Lord: gold trimmed bark armour, oak leaf crown on his red hat and a glowing green axe. Row 5: Mountain King: gold trimmed grey stone armour, crystal crown on his red hat and a glowing blue axe. Columns in every row: 1 facing the viewer standing, 2 facing the viewer mid-step with one foot up, 3 seen from behind standing, 4 side view facing RIGHT standing, 5 side view facing RIGHT mid-stride.",
+ "model": "OpenAI gpt-image (built-in ImageGen)"
+}

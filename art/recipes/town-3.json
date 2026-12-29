@@ -1,0 +1,14 @@
+{
+ "map": [
+  21,
+  14,
+  0,
+  0
+ ],
+ "refs": [
+  "art/src/town-3-block.png",
+  "art/src/town-style.png"
+ ],
+ "prompt": "16-bit Sega Genesis fantasy adventure pixel art, rounded friendly characters, dark colored outlines, two or three shades per color, bright storybook colors, clear shapes. No text, nothing scary. The FIRST picture is the exact layout: copy its shapes, edges and boxes in exactly the same places and sizes, edge to edge, landscape 3:2, but give every patch a natural hand-painted shoreline or border instead of a flat edge. Use the second picture only for pixel style. A cosy village for a 16-bit role-playing adventure seen from above at a slight angle, in endless autumn, red, orange and plum in late afternoon light. The three big coloured boxes are round treehouse cottages with leafy roofs, each filling exactly its box, with its closed front door exactly where the dark brown door box is. The blue box is the weapon shop: blue roof and a hanging sign with a picture of a sword. The red box is the item shop: red roof and a hanging sign with a picture of a bottle. The purple box is the shrine: purple roof and a sign with a golden sun. Flat #d8b078 areas are plain pale tan bare earth, plain, open and empty, no fences and no objects on them; the #a9764a lines are a worn dark dirt track leading to each door. Bright blue is dark blue pond water. #8c3a2c is dense autumn forest of red, orange and plum trees. No people, no animals, no grid lines, no letters.",
+ "model": "OpenAI gpt-image (built-in ImageGen)"
+}

@@ -1,0 +1,36 @@
+{
+ "cols": 3,
+ "rows": 3,
+ "names": [
+  "face-alder",
+  "coin-big",
+  "ui-bin",
+  "ui-quill",
+  "ui-erase",
+  "ui-tick",
+  "ui-new",
+  "-",
+  "-"
+ ],
+ "height": {
+  "face-alder": 46,
+  "coin-big": 26,
+  "ui-bin": 26,
+  "ui-quill": 22,
+  "ui-erase": 18,
+  "ui-tick": 20,
+  "ui-new": 44
+ },
+ "flat": [],
+ "colors": 36,
+ "tol": 92,
+ "specks": 2,
+ "pocket": 24,
+ "sheet": "extras.png",
+ "refs": [
+  "art/src/faces.png",
+  "art/src/things.png"
+ ],
+ "prompt": "16-bit Sega Genesis fantasy adventure pixel art, rounded friendly characters, dark colored outlines, two or three shades per color, bright storybook colors, clear shapes. No text, nothing scary. Use the reference only for pixel style, outline and palette. A clean sprite sheet on a perfectly uniform pure bright magenta #FF00FF background with no ground shadows, no grid lines, no scene and no labels. Exactly 3 columns by 3 rows of equal cells, 9 separate sprites. Every sprite is centred in its own cell, fills at most 75 percent of it, never touches or crosses into a neighbour, and its whole silhouette is visible. Chunky crisp pixels. No purple, pink or magenta anywhere in the sprites. In reading order: head-and-shoulders portrait, facing slightly right, of a kindly very old wizard named Alder: tall and a little stooped, long snow-white beard down to his belt, bushy white eyebrows, rosy cheeks, twinkling eyes, a soft pointed forest-green hat with a small golden acorn, a mossy green robe with golden leaf trim, and a tall gnarled wooden staff with a softly glowing golden lantern, without the staff; one big round shiny gold coin seen straight from the front, bright yellow gold with a darker gold rim, one bold simple star in the middle and one clean white shine, only four flat colors, very clean with no dirt and no texture; a friendly round wooden waste bucket with a lid; a white feather quill pen; a chunky blue arrow pointing left; a chunky bright green check mark; a big chunky green plus sign; a brown rolled scroll; a small wooden signpost.",
+ "model": "OpenAI gpt-image (built-in ImageGen)"
+}
