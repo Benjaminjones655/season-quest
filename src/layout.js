@@ -25,7 +25,7 @@ export const step = (f, p, button) => {
 }
 export const SIDES = ['right', 'up', 'down', 'left']
 export const beside = (f, p) => SIDES.map(b => step(f, p, b)).filter(q => q !== null)
-const COST = { '.': 1, o: 1, ',': 2, T: 2, '^': 2 }
+const COST = { '.': 1, o: 1, ',': 2, T: 2, '^': 2, x: 2 }
 export function cost (f, p, mover) {
   const g = ground(f, p)
   if (g === '#' || g === undefined) return Infinity

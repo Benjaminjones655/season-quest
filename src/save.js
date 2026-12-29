@@ -1,9 +1,10 @@
 import { CONTENT, TEAM, MONSTERS, GOODS, GROW, CARRY, STORY, QUEST, FOLK, sailing } from './content.js'
 import { WORLDS, TOWNS, WILDS } from './art.js'
-import { startBattle, fieldOf, stats, awake, living, nextGear, canPromote, numbers } from './battle.js'
+import { startBattle, fieldOf, PROPS, stats, awake, living, nextGear, canPromote, numbers } from './battle.js'
+import { rng } from '../kit/rng.js'
 import { cost, field, cell, ground, flood, trace, beside, step } from './layout.js'
 
-export const SAVE_VERSION = 4
+export const SAVE_VERSION = 5
 export const SLOTS = 3 // games one player can keep
 export const NAME = { max: 10, plain: 'ROWAN' } // the hero's name, and what he is called when nobody types one
 const recruit = (id, lead) => ({ id, lv: lead ? (lead.path.length ? 15 : Math.min(15, lead.lv)) : 1, xp: 0, path: [], weapon: 0, worn: null, berries: 0, treat: null }) // treat: what they ate on the road, for the next battle
@@ -63,7 +64,7 @@ const whole = (n, low, high) => Number.isSafeInteger(n) && n >= low && n <= high
 const learner = (s, t) => whole(t?.lv, 1, GROW.top) && whole(t.xp, 0, 1e6) && s.team.some(m => m.id === t.id)
 export function repair (raw) {
   if (!raw) return newSave()
-  if (![2, 3, SAVE_VERSION].includes(raw.v)) { // version 1 held one battle: won, or not yet
+  if (![2, 3, 4, SAVE_VERSION].includes(raw.v)) { // version 1 held one battle: won, or not yet
     if (raw.done?.[0] !== 'meadow') return newSave()
     const s = onTheWay(newSave(), 2); delete s.direct; s.name = null; return s
   }
@@ -142,14 +143,15 @@ function mendGame (raw, old) {
 // A battle is kept only if every part of it still makes sense; otherwise it starts again with nothing lost outside it.
 function mendBattle (s, b) {
   const n = whole(b.n, 1, CONTENT.length) ? b.n : 0
-  const again = () => { let i = 0; const roll = () => (i = (i * 37 + 11) % 97) / 97; if (n) { s.land = CONTENT[n - 1].land; join(s, n) } s.battle = null; startBattle(s, n, roll, whole(b.prize, 1, 5) ? b.prize : 0); return s.battle }
+  const again = () => { if (n) { s.land = CONTENT[n - 1].land; join(s, n) } s.battle = null; startBattle(s, n, rng(7), whole(b.prize, 1, 5) ? b.prize : 0); return s.battle }
   const fresh = again()
   const copy = JSON.parse(JSON.stringify({ ...fresh, ...b, n, land: fresh.land, prize: fresh.prize }))
+  if (!b.site) delete copy.site; else if (!goodSite(b, fresh.land, n)) return fresh
   if (Array.isArray(copy.units)) copy.units = copy.units.map(u => { const { cool, ...rest } = u || {}; return { ...rest, used: whole(rest.used, 0, 99) ? rest.used : 0 } })
   const f = fieldOf(copy)
-  const at = p => whole(p, 0, f.w * f.h - 1) && isFinite(cost(f, p, { fly: true }))
+  const at = p => whole(p, 0, f.w * f.h - 1) && isFinite(cost(f, p, { fly: true })) && ground(f, p) !== 'x'
   const ok = Array.isArray(copy.units) && copy.units.length === fresh.units.length && copy.units.every(u => s.team.some(m => m.id === u?.id) && at(u.at) && whole(u.hp, 0, u.max) && whole(u.max, 1, 46)) &&
-    Array.isArray(copy.foes) && copy.foes.length === fresh.foes.length && copy.foes.every((m, i) => m?.id === i && MONSTERS[m.kind] && at(m.at) && whole(m.max, 1, 999) && whole(m.hp, 0, m.max) && (['plus', 'minus', 'times', 'split'].every(k => { const r = numbers(s).foes[m.kind]?.[k]; return r ? whole(m[k], 1, r[1]) : !m[k] })) && whole(m.bubbles, 0, 3)) &&
+    Array.isArray(copy.foes) && whole(copy.foes.length, 1, 14) && copy.foes.every((m, i) => m?.id === i && MONSTERS[m.kind] && at(m.at) && whole(m.max, 1, 999) && whole(m.hp, 0, m.max) && (['plus', 'minus', 'times', 'split'].every(k => { const r = numbers(s).foes[m.kind]?.[k]; return r ? whole(m[k], 1, r[1]) : !m[k] })) && whole(m.bubbles, 0, 3)) &&
     new Set([...copy.units, ...living(copy)].map(u => u.at)).size === copy.units.length + living(copy).length &&
     awake(copy).length && living(copy).length && Array.isArray(copy.order) && copy.order.every(o => Array.isArray(o) && (o[0] === 'f' ? copy.units[o[1]] : copy.foes[o[1]])) && copy.order[copy.turn]?.[0] === 'f' && copy.units[copy.order[copy.turn][1]].hp > 0 &&
     whole(copy.round, 1, 1e6) && whole(copy.quiet, 0, 1e6) && whole(copy.coins, 0, 1e5) && copy.rocks && typeof copy.rocks === 'object' && !Array.isArray(copy.rocks) && Object.entries(copy.rocks).every(([p, v]) => at(Number(p)) && whole(v, 1, 2))
@@ -161,6 +163,13 @@ function mendBattle (s, b) {
   Object.assign(copy, { phase: copy.moved ? 'menu' : 'walk', cursor: u.at, target: null, act: null, q: null, pick: 0, picked: false })
   if (!at(copy.from)) copy.from = u.at
   return copy
+}
+function goodSite (b, land, n) {
+  const t = b.site; const own = n ? ['battle-' + n] : ['wild-' + land, ...CONTENT.filter(c => c.land === land).map(c => 'battle-' + c.n)]
+  if (!own.includes(t?.from) || !Array.isArray(t.props) || t.props.length > 60) return false
+  const { w, h } = fieldOf({ site: { from: t.from } })
+  if (n ? 'w' in t || t.wild : !(t.wild === true && whole(t.w, 8, w) && whole(t.h, 8, h) && whole(t.x, 0, w - t.w) && whole(t.y, 0, h - t.h))) return false
+  return t.props.every(p => Array.isArray(p) && Object.hasOwn(PROPS, p[0]) && whole(p[1], 0, (t.w || w) - PROPS[p[0]][1]) && whole(p[2], 0, (t.h || h) - PROPS[p[0]][2]))
 }
 function goodQuestion (b) {
   const q = b.q; const value = q && (q.op === '+' ? q.a + q.b : q.op === '-' ? q.a - q.b : q.op === '/' ? q.a / q.b : q.a * q.b)

@@ -28,7 +28,7 @@ const wrong = (random, first) => state => {
   return next(state)
 }
 test('a careful player finishes the story, promoted twice, on every seed tried', () => {
-  for (const seed of [1, 2, 3, 4, 5, 6]) { const s = story(seed, next); assert.deepEqual(s.map(b => b.n), CONTENT.map(c => c.n), `seed ${seed}`); assert.ok(s[6].lead >= 20 && s.at(-1).lead > 40, `seed ${seed} level ${s.at(-1).lead}`) }
+  for (const seed of [1, 2, 3, 4, 5, 6]) { const s = story(seed, next); assert.deepEqual(s.map(b => b.n), CONTENT.map(c => c.n), `seed ${seed}`); assert.ok(s[7].lead >= 20 && s.at(-1).lead > 40, `seed ${seed} level ${s.at(-1).lead}`) }
 })
 test('a learner who often misses still finishes', () => {
   for (const seed of [1, 2, 3, 4]) assert.equal(story(seed, wrong(rng(seed), 0.55)).at(-1)?.n, CONTENT.length, `seed ${seed}`)

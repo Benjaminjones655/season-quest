@@ -2,7 +2,7 @@ import { CONTENT, TEAM, MONSTERS, GOODS, GROW, QUEST, HELP, LEVELS } from './con
 import { PLACES } from './art.js'
 import { CANVAS, CELL, CROSS, DUEL as D, TALK, SHOP, PAGE, HUD } from './layout.js'
 import { col, row, distance } from './layout.js'
-import { fieldOf, stats, member, mover, living, look, star, spellsOf, spellTargets, goodUsable, usesLeft, nextGear, canPromote } from './battle.js'
+import { fieldOf, siteOf, PROPS, stats as every, member, mover, living, look, star, swing, spellsOf, spellTargets, goodUsable, usesLeft, nextGear, canPromote } from './battle.js'
 import { PACE, sideOf, TALLY, LETTERS, learned, goodsHere } from './game.js'
 import { games, heroName, placeOf, spots, wildAt, chestAt, storyAt, wildKind, folkAt, heading, carrierAt, boatAt, inBag, canOpen, questItem } from './save.js'
 
@@ -61,6 +61,7 @@ function painter (ctx, art) {
   return { ctx, art, sprite, stand, alpha, place, scene, panel, digits, word, span, tag, bar }
 }
 
+const stats = m => { const st = every(m); return { ...st, power: st.might } } // the swords a page shows
 const skin = (s, id) => { const m = member(s, id); return `${id}-${m ? look(m) : 0}` }
 function figure (paint, base, dir, moving, time, x, y) { // a friend on a map: front, back or side, with a two-frame walk
   const beat = moving && Math.floor(time / 110) % 2 === 0
@@ -134,24 +135,36 @@ function monster (paint, kind, pose, x, y) {
 }
 
 // ---- the battlefield
+// The part of a painting on show: where it starts, its size, and how many squares of border come before the first square.
+function view (site, f) {
+  const { at, off } = PLACES[site.from]; if (!site.w) return { at: [0, 0, at[2], at[3]], off: site.flip ? [at[2] / CELL - off[0] - f.w, off[1]] : off }
+  const w = Math.max(15, f.w); const h = Math.max(10, f.h); const x = off[0] + site.x; const y = off[1] + site.y
+  const vx = clamp(x - Math.floor((w - f.w) / 2), 0, at[2] / CELL - w); const vy = clamp(y, 0, at[3] / CELL - h)
+  return { at: [vx * CELL, vy * CELL, w * CELL, h * CELL], off: [site.flip ? w - (x - vx) - f.w : x - vx, y - vy] }
+}
 function board (frame, paint, shake, bob) {
   const { play: g, time, hint } = frame; const { sprite, stand, alpha, place, ctx } = paint
   const s = g.s; const b = g.v; const f = fieldOf(b); const a = g.anim; const p = a?.progress ?? 0
-  const name = b.n ? `battle-${b.n}` : `wild-${b.land}`; const { at, off } = PLACES[name]
+  const site = siteOf(b); const { at, off } = view(site, f)
   const u = mover(b); const X = q => (off[0] + col(f, q) + 0.5) * CELL; const Y = q => (off[1] + row(f, q) + 1) * CELL - 2
   let focus = a?.kind === 'walk' ? null : a?.kind === 'rock' ? a.at : a?.kind === 'cast' ? b.units.find(v => v.id === a.on[0])?.at : g.mode === 'walk' ? b.cursor : g.mode === 'target' && typeof b.target === 'number' ? b.foes[b.target].at : u?.at
   const moving = a?.kind === 'walk' ? along(f, a.path, p) : null
   const fx = moving ? (off[0] + moving.x + 0.5) * CELL : X(focus ?? 0); const fy = moving ? (off[1] + moving.y + 1) * CELL : Y(focus ?? 0)
   const [cx, cy] = camera(fx, fy, at[2], at[3])
+  if (g.overview) paint.panel(0, 0, W, H) // the whole field, like a map on a card
   ctx.save()
   if (g.overview) { const k = Math.min(W / at[2], H / at[3]) * 0.94; ctx.translate((W - at[2] * k) / 2, (H - at[3] * k) / 2); ctx.scale(k, k); ctx.beginPath(); ctx.rect(0, 0, at[2], at[3]); ctx.clip() } else ctx.translate(cx, cy)
-  place(name)
+  if (site.flip) { ctx.save(); ctx.translate(at[2], 0); ctx.scale(-1, 1) }
+  place(site.from, -at[0], -at[1]); if (site.flip) ctx.restore()
+  const things = (site.props || []).map(([kind, x, y]) => { const [, w, h] = PROPS[kind]; return [kind, (off[0] + (site.flip ? f.w - x - w : x) + w / 2) * CELL, (off[1] + y + h) * CELL] })
+  for (const [kind, x, y] of things) if (kind === 'pool') sprite(`g${b.land}-pool`, x, y - 24); else if (kind === 'snag') sprite(`g${b.land}-snag`, x, y - 10)
   if (g.lit.length) alpha(0.42 + 0.12 * Math.sin(time / 300), () => { for (const q of g.lit) sprite('light', X(q), Y(q) - 10, 22, 22) })
   if (g.range.length) alpha(0.5, () => { for (const q of g.range) sprite('reach', X(q), Y(q) - 10, 22, 22) })
   if (g.mode === 'target') alpha(0.6, () => { for (const t of g.targets) { const q = spotOf(b, t); sprite('chosen', X(q), Y(q) - 10, 24, 24) } })
   const feature = CONTENT[b.n - 1]?.feature
   const list = []
   for (const q of Object.keys(b.rocks).map(Number)) list.push([Y(q), () => stand('ui-rock', X(q) + (a?.kind === 'rock' && a.at === q ? Math.sin(p * 40) * 2 : 0), Y(q))])
+  for (const [kind, x, y] of things) if (kind === 'tall' || kind === 'wide') list.push([y - 3, () => stand(`g${b.land}-${kind}`, x, y - 1)])
   const slid = (side, id) => { const m = a?.kind === 'wind' && a.moves.find(m => m.side === side && m.id === id); return m ? (X(m.to) - X(m.from)) * p : 0 }
   for (const m of living(b)) {
     const go = moving && a.side === 'm' && a.id === m.id
@@ -172,7 +185,7 @@ function board (frame, paint, shake, bob) {
     const base = skin(s, v.id); const lift = a?.kind === 'cheer' || (a?.kind === 'cast' && a.on.includes(v.id)) ? arc((p * 2) % 1) * 7 : 0
     list.push([y, () => {
       if (v.hp <= 0) { alpha(0.8, () => stand(base + '-front', x, y + 3, 1.35)); for (let i = 0; i < 3; i++) sprite('dust', x + Math.cos(time / 200 + i * 2.1) * 9, y - 14 + Math.sin(time / 200 + i * 2.1) * 3); return }
-      figure(paint, base, go ? moving.dir : v === u && g.mode === 'walk' ? 'down' : 'right', go || (v === u && !a), go ? time : time / 3, x, y - lift)
+      figure(paint, base, go ? moving.dir : v === u && g.mode === 'walk' ? 'down' : site.flip ? 'left' : 'right', go || (v === u && !a), go ? time : time / 3, x, y - lift)
       if (v.shell) sprite('pw-shell', x + 9, y - 27, 16, 11)
       if (v.candy) sprite('ui-sparkle', x - 9, y - 26, 13, 13)
       if (v.hp < v.max) paint.bar(x - 10, y + 1, 20, v.hp / v.max)
@@ -226,7 +239,7 @@ function turnsAhead (paint, s, b, right, low) { // the next few goes, in the top
 function plate (paint, s, u, right, low) { // whose go it is: level, swords and shield, hearts and feet
   const m = member(s, u.id); const st = stats(m); const x = right ? HUD.right - 132 : HUD.left + 26; const top = low ? H - 40 : 0
   const put = (icon, n, dx, y) => { paint.sprite(icon, x + dx, top + y, ...small(paint, icon, 13)); paint.digits(n, x + dx + 15, top + y, 'm') }
-  paint.panel(x, top + 4, 106, 32); put('ui-xp', m.lv, 11, 13); const might = star(s, u); put('m-power', might, might > 99 ? 40 : 46, 13); put('m-guard', st.guard, might > 99 ? 83 : 80, 13)
+  paint.panel(x, top + 4, 106, 32); put('ui-xp', m.lv, 11, 13); const might = typeof s.battle.target === 'number' && s.battle.act && !s.battle.act.startsWith('use-') ? swing(s, u, s.battle.act, s.battle.foes[s.battle.target]) : star(s, u); put('m-power', might, might > 99 ? 40 : 46, 13); put('m-guard', st.guard, might > 99 ? 83 : 80, 13)
   put(STATS.hearts, u.hp, 11, 27); paint.bar(x + 39, top + 27, 24, u.hp / u.max); put('m-steps', st.steps, 80, 27)
 }
 const small = (paint, name, most) => { const [w, h] = paint.art.size(name); const k = Math.min(1, most / Math.max(w, h)); return [w * k, h * k] }

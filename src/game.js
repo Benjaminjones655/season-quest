@@ -1,9 +1,9 @@
 import { CONTENT, STORY, HINTS, GOODS, SNACKS, QUEST, CHESTS, CARRY, GROW, LINES } from './content.js'
 import { step as stepTo, trace } from './layout.js'
-import { rangeOf, startBattle, fieldOf, lights, stats, member, mover, living, spellsOf, spellTargets, strikeTargets, magicTargets, canHit, aiming, usesLeft, TIMING, goodUsable, goodTargets, approach, nextTurn, ask, solve, choices, land as landHit, smash, support, useGood, gain, cancelTarget, wake, ASKS, nextGear, canPromote } from './battle.js'
+import { rangeOf, bops, startBattle, fieldOf, lights, stats, member, mover, living, spellsOf, spellTargets, strikeTargets, magicTargets, canHit, aiming, usesLeft, TIMING, goodUsable, goodTargets, approach, nextTurn, ask, solve, choices, land as landHit, smash, support, useGood, gain, cancelTarget, wake, ASKS, nextGear, canPromote } from './battle.js'
 import { join, scenePages, games, openGame, dropGame, SLOTS, NAME, placeOf, wildAt, chestAt, chestIndex, storyAt, folkAt, solid, doorAt, mark, square, spots, carrierAt, shutAt, questItem, canOpen, inBag } from './save.js'
 export { newSave, repair, SAVE_VERSION } from './save.js'
-export const VERSION = '0.4.0'
+export const VERSION = '0.5.0'
 
 const copy = value => JSON.parse(JSON.stringify(value))
 export const PACE = 140 // ms to walk one square
@@ -14,7 +14,7 @@ const closes = n => n > 0 && CONTENT[n]?.land !== CONTENT[n - 1].land
 // The page after a battle, one friend at a time: when the bar starts and stops filling, and when the next friend steps up (ms).
 export const TALLY = { from: 350, full: 1450, next: 3800 }
 const SIDES = ['up', 'left', 'right', 'down']
-export const sideOf = (b, menu) => b.picked && (menu[SIDES[b.pick]] || b.pick === 0 || (b.pick === 1 && menu.spells)) ? SIDES[b.pick] : menu.up ? 'up' : menu.near ? 'left' : 'down'
+export const sideOf = (b, menu) => b.picked && (menu[SIDES[b.pick]] || b.pick === 0 || (b.pick === 1 && menu.spells)) ? SIDES[b.pick] : menu.up && !(menu.soft && menu.near) ? 'up' : menu.near ? 'left' : 'down'
 export const learned = (old, m) => (m.lv - old.lv) * GROW.level + m.xp - old.xp
 // What is heard while an attack plays, as [part of the way through, sound].
 const CUES = {
@@ -81,7 +81,7 @@ export function createRules (kit) {
     const b = s.battle; const m = member(s, u.id)
     const spells = spellsOf(m); const uses = usesLeft(s, u)
     return {
-      up: strikeTargets(s, u).length > 0,
+      up: strikeTargets(s, u).length > 0, soft: strikeTargets(s, u).every(t => typeof t === 'number' && bops(s, u, b.foes[t])), // only a bop from here: offer the magic first
       left: uses > 0 && spells.some(sp => spellTargets(s, u, sp).length > 0),
       near: magicTargets(s, u).length > 0, spells: spells.length > 0, uses, most: stats(m).uses,
       right: SNACKS.some(k => s.bag[k] > 0 && goodUsable(b, k)),

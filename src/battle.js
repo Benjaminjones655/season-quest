@@ -3,11 +3,97 @@ import { CONTENT, TEAM, MONSTERS, HELP, USUAL, GROW, COINS, GOODS, GEAR, LEVELS 
 import { FIELDS, WILDS } from './art.js'
 import { field, cell, col, row, distance, flood, trace, beside, cost, ground } from './layout.js'
 
-const fields = new Map()
+// ---- where a battle is fought
+// b.site: which painting (from), the part of it in use (x, y, w, h), seen from the other side or not (flip), and the things standing on it.
+// Things are [kind, x, y], before any flip. A battle from before 0.5.0 has no site: the whole painting, as it is.
+export const PROPS = { tall: ['#', 1, 1], wide: ['#', 2, 1], pool: ['~', 3, 2], snag: ['x', 1, 1] } // ground, width and height in squares. x can be stepped through but not stopped on
+const painted = from => (from.startsWith('wild-') ? WILDS[from.slice(5) - 1] : FIELDS[from.slice(7)])?.rows
+export const siteOf = b => b.site || { from: b.n ? 'battle-' + b.n : 'wild-' + b.land }
+function squares (site) {
+  let rows = painted(site.from)
+  if (site.w) rows = rows.slice(site.y, site.y + site.h).map(r => r.slice(site.x, site.x + site.w))
+  if (site.from !== 'battle-4' || site.wild) rows = rows.map(r => r.replaceAll('o', '.')) // boulders only stand in the quarry's own battle
+  const grid = rows.map(r => [...r])
+  for (const [kind, x, y] of site.props || []) { const [c, w, h] = PROPS[kind]; for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) grid[y + j][x + i] = c }
+  return grid.map(r => (site.flip ? r.reverse() : r).join(''))
+}
+const fields = new Map(); const laid = new WeakMap()
 export function fieldOf (b) {
-  const key = b.n || 'w' + b.land
-  if (!fields.has(key)) fields.set(key, field((b.n ? FIELDS[b.n] : WILDS[b.land - 1]).rows))
-  return fields.get(key)
+  const known = b.site ? laid : fields; const key = b.site || siteOf(b).from
+  if (!known.has(key)) {
+    const f = field(squares(siteOf(b)))
+    f.snags = f.rows.flatMap((r, y) => [...r].flatMap((c, x) => c === 'x' ? [cell(f, x, y)] : []))
+    known.set(key, f)
+  }
+  return known.get(key)
+}
+const pick = (list, random) => list[Math.floor(random() * list.length)]
+const walks = (f, start) => flood(f, start, {}, new Set()).dist
+function room (f, start) { // how many squares can be walked to without stepping through thorns, which the slowest friends cannot
+  const seen = new Uint8Array(f.w * f.h); const next = [start]; seen[start] = 1; let n = 0
+  while (next.length) { const p = next.pop(); n++; for (const q of beside(f, p)) if (!seen[q] && !'#~x'.includes(ground(f, q))) { seen[q] = 1; next.push(q) } }
+  return n
+}
+// Draws up a battlefield: part of a painting, things to walk round, and where everybody begins. Null when it does not work out.
+function layOut (n, land, friends, foes, random) {
+  const from = n ? 'battle-' + n : pick(['wild-' + land, 'wild-' + land, ...CONTENT.filter(c => c.land === land).map(c => 'battle-' + c.n)], random)
+  const all = painted(from); const site = { from, props: [] }
+  if (!n) { // a wayside fight uses a part of any painting of this land
+    const w = Math.min(13, all[0].length); const h = Math.min(10, all.length)
+    Object.assign(site, { wild: true, x: Math.floor(random() * (all[0].length - w + 1)), y: Math.floor(random() * (all.length - h + 1)), w, h })
+  }
+  const first = n === 1; const flip = !first && random() < 0.5; let f = field(squares(site)); const { w, h } = f
+  const open = (x, y) => f.rows[y]?.[x] === '.'
+  // Friends gather by one edge, around Rowan.
+  const lead = first ? cell(f, 1, 5) : cell(f, 1, 2 + Math.floor(random() * (h - 4)))
+  if (ground(f, lead) !== '.') return null
+  const near = [...walks(f, lead)].filter(([p]) => open(col(f, p), row(f, p)) && col(f, p) <= 3).sort((a, b) => a[1] - b[1]).map(([p]) => p)
+  if (near.length < friends + 3) return null
+  const team = near.slice(0, friends)
+  // Things to go round. Each may close no pocket of ground off.
+  let space = room(f, lead); let covered = 0
+  const want = first ? 5 : Math.round(w * h * (0.08 + random() * 0.06)); const sorts = pick([['tall', 'tall', 'wide', 'snag'], ['pool', 'pool', 'tall', 'snag'], ['wide', 'wide', 'tall', 'pool'], ['snag', 'snag', 'tall', 'pool', 'wide']], random)
+  for (let i = 0; i < 60 && covered < want; i++) {
+    const kind = pick(first ? ['tall', 'snag'] : sorts, random); const [, pw, ph] = PROPS[kind]
+    const x = 2 + Math.floor(random() * (w - 2 - pw)); const y = Math.floor(random() * (h - ph + 1)); const down = random() < 0.5
+    const row_ = kind === 'tall' && !first ? 1 + Math.floor(random() * 3) : 1; const add = [] // trees like company
+    for (let k = 0; k < row_; k++) add.push([kind, x + (down ? 0 : k), y + (down ? k : 0)])
+    const cells = add.flatMap(([, px, py]) => Array.from({ length: pw * ph }, (_, c) => [px + c % pw, py + Math.floor(c / pw)]))
+    if (!cells.every(([px, py]) => px < w && open(px, py) && team.every(p => distance(f, p, cell(f, px, py)) > 1) && beside(f, cell(f, px, py)).every(p => ground(f, p) !== 'o'))) continue
+    const g = field(squares({ ...site, props: [...site.props, ...add] })); const left = room(g, lead)
+    if (left < space - cells.length) continue
+    const free = p => !'#~x'.includes(ground(g, p)) // and no square beside it becomes a dead end
+    if (cells.some(([px, py]) => beside(g, cell(g, px, py)).some(p => free(p) && beside(g, p).filter(free).length < 2 && beside(f, p).filter(q => !'#~x'.includes(ground(f, q))).length > 1))) continue
+    site.props.push(...add); f = g; space = left; covered += cells.length
+  }
+  // Monsters keep their distance, in one of a few arrangements.
+  const paths = walks(f, lead); const stand = p => paths.has(p) && ground(f, p) !== 'x'
+  const far = friends <= 3 ? 11 : Infinity // the first few friends are slow: no long marches for them
+  const spots = [...paths.keys()].filter(p => '.,'.includes(ground(f, p)) && col(f, p) >= Math.floor(w * 0.45) && paths.get(p) <= far && team.every(t => distance(f, t, p) >= 5) && beside(f, p).filter(stand).length > 2)
+  if (spots.length < foes.length * 2) return null
+  const centres = [pick(spots, random), pick(spots, random)]; const line = Math.floor(w * (0.55 + random() * 0.35))
+  const score = pick([p => Math.min(...centres.map(c => distance(f, c, p))), p => Math.abs(col(f, p) - line) * 1.5, p => Math.min(row(f, p), h - 1 - row(f, p)) * 1.5, () => 0], random)
+  const used = new Set()
+  const places = foes.map(kind => {
+    const back = MONSTERS[kind].boss; const left = spots.filter(p => !used.has(p) && (!back || col(f, p) >= w * 0.7)); const from_ = left.length ? left : spots.filter(p => !used.has(p))
+    const rate = new Map(from_.map(p => [p, (back ? w - col(f, p) : score(p)) + random() * 4])); const p = from_.reduce((a, b) => rate.get(b) < rate.get(a) ? b : a)
+    used.add(p); return p
+  })
+  if (!places.some(p => paths.get(p) <= Math.max(10, w * 0.7))) return null // somebody to meet before long
+  const turn = p => flip ? cell(f, w - 1 - col(f, p), row(f, p)) : p
+  return { site: { ...site, flip }, team: team.map(turn), places: places.map(turn) }
+}
+// How many monsters, of which kinds, and how many hits each takes. More of them means each is a little weaker.
+function muster (n, land, friends, random) {
+  const more = pick(n === 1 ? [0] : n === 2 ? [0, 0, 1] : n ? [-1, 0, 1, 1, 2] : [0, 0, 1, 1, 2], random)
+  if (!n) {
+    const plan = WILDS[land - 1]; const base = plan.squares.length; const count = Math.min(friends + 1, base + more)
+    return Array.from({ length: count }, () => { const [kind, hits] = pick(plan.monsters, random); return [kind, Math.max(0.8, hits * Math.min(1, base * 1.2 / count))] })
+  }
+  const all = FIELDS[n].monsters.map(m => m.slice(2)); const boss = all.filter(([kind]) => MONSTERS[kind].boss); const crowd = all.filter(([kind]) => !MONSTERS[kind].boss)
+  const base = crowd.length; const list = crowd.map(m => ({ m, at: random() })).sort((a, b) => a.at - b.at).map(({ m }) => m)
+  if (more < 0) list.pop(); else for (let i = 0; i < more; i++) list.push(pick(crowd, random))
+  return [...list.map(([kind, hits]) => [kind, Math.max(0.8, hits * Math.min(1.1, (base + 0.4) / list.length))]), ...boss]
 }
 export const look = m => m.path.length === 0 ? 0 : m.path.length === 1 ? 1 + m.path[0] : 3 + m.path[1]
 export function stats (m) {
@@ -21,7 +107,7 @@ export function stats (m) {
   out.uses += Math.floor(d.more * m.path.length) + (d.learns && knows(m) ? 1 : 0)
   if (m.path.length > 1) Object.assign(out, { ...out, ...d.second[m.path[1]] })
   out.steps += GOODS[m.worn]?.steps || 0; out.guard += GOODS[m.worn]?.guard || 0
-  out.hearts = Math.min(GROW.cap, out.hearts)
+  out.hearts = Math.min(GROW.cap, out.hearts); out.might = Math.round(out.power * (d.fight || 1)) // what the pages show beside the swords
   return out
 }
 const knows = m => m.path.length > 0 || m.lv >= 10 // the last spell, for a friend who learns one
@@ -35,32 +121,44 @@ export const canPromote = m => m.lv >= GROW.top && m.path.length < 2
 export const mover = b => { const t = b.order[b.turn]; return t && t[0] === 'f' ? b.units[t[1]] : null }
 const PLAIN = { k: 1, roll: 1, foes: MONSTERS }
 export const numbers = s => LEVELS[s.level]?.[(s.battle?.land ?? s.land) - 1] || PLAIN // how big the sums are here, at the level this game is played at
-export const star = (s, u, bonus = 0) => (stats(member(s, u.id)).power + HELP[s.land - 1] + bonus + (u.candy ? GOODS.candy.power : 0)) * numbers(s).k
+export const star = (s, u, bonus = 0) => Math.round((stats(member(s, u.id)).power + HELP[s.land - 1] + bonus + (u.candy ? GOODS.candy.power : 0)) * (TEAM[u.id].fight || 1)) * numbers(s).k
+// Up close, a wand, a bow or a cannon is only good for a bop. It always gets through a shield, if only just.
+export const bops = (s, u, m) => !!TEAM[u.id].bop && distance(fieldOf(s.battle), u.at, m.at) <= 1
+export function swing (s, u, act, m) {
+  const st = stats(member(s, u.id)); const full = star(s, u, act === 'strike' ? 0 : (st.bonus || 0) + ({ chop: 1, comet: 2 }[act] || 0))
+  if (act !== 'strike' || !bops(s, u, m)) return full
+  return Math.min(full, Math.max(2, Math.round(full * TEAM[u.id].bop), Math.ceil(((m.minus || 0) + 1) / (m.times || 1))))
+}
 const between = ([a, b], random) => a + Math.floor(random() * (b - a + 1))
 
 export function startBattle (s, n, random, prize = 0) { // prize: the land whose quest item these monsters carry
   const land = n ? CONTENT[n - 1].land : s.land
-  const plan = n ? FIELDS[n] : WILDS[land - 1]
-  const b = { n, land, units: [], foes: [], order: [], turn: -1, round: 0, quiet: 0, rocks: {}, tired: false, phase: 'walk', cursor: 0, from: 0, moved: false, pick: 0, picked: false, target: null, act: null, q: null, coins: 0, prize, start: s.team.map(m => ({ id: m.id, lv: m.lv, xp: m.xp })) } // start: to show at the end what the battle taught
+  const b = { n, land, units: [], foes: [], order: [], turn: -1, round: 0, quiet: 0, rocks: {}, site: null, tired: false, phase: 'walk', cursor: 0, from: 0, moved: false, pick: 0, picked: false, target: null, act: null, q: null, coins: 0, prize, start: s.team.map(m => ({ id: m.id, lv: m.lv, xp: m.xp })) } // start: to show at the end what the battle taught
   s.battle = b
-  const f = fieldOf(b)
   let who = s.team
   if (!n) { // Rowan and up to three others, taking turns
     const rest = s.team.slice(1); const from = rest.length ? s.wilds % rest.length : 0
     who = [s.team[0], ...[...rest.slice(from), ...rest.slice(0, from)].slice(0, 3)]
   }
-  b.units = who.map((m, i) => { const h = stats(m).hearts + (GOODS[m.treat]?.meal || 0); return { id: m.id, at: cell(f, ...plan.friends[i]), hp: h, max: h, used: 0, shell: false, candy: m.treat === 'candy' } })
+  const kinds = muster(n, land, who.length, random); let plan = null
+  for (let i = 0; i < 80 && !plan; i++) plan = layOut(n, land, who.length, kinds.map(([kind]) => kind), random)
+  if (plan) b.site = plan.site
+  else { // it always works out; if it ever did not, the painting's own places are still there
+    delete b.site; const f = fieldOf(b); const old = n ? FIELDS[n] : WILDS[land - 1]; const spots = n ? old.monsters : old.squares
+    kinds.length = Math.min(kinds.length, spots.length); plan = { team: old.friends.map(p => cell(f, ...p)), places: kinds.map((_, i) => cell(f, spots[i][0], spots[i][1])) }
+  }
+  const f = fieldOf(b)
+  b.units = who.map((m, i) => { const h = stats(m).hearts + (GOODS[m.treat]?.meal || 0); return { id: m.id, at: plan.team[i], hp: h, max: h, used: 0, shell: false, candy: m.treat === 'candy' } })
   for (const m of who) m.treat = null // eaten on the road, good for one battle
-  const kinds = n ? plan.monsters : plan.squares.map(p => { const [kind, hits] = plan.monsters[Math.floor(random() * plan.monsters.length)]; return [...p, kind, hits] })
   const rule = numbers(s); const weakest = Math.min(...b.units.map(u => star(s, u)))
-  b.foes = kinds.map(([x, y, kind, hits], id) => {
+  b.foes = kinds.map(([kind, hits], id) => {
     const k = rule.foes[kind]
     const plus = k.plus ? between(k.plus, random) : 0; const times = k.times ? between(k.times, random) : 0; const split = k.split ? between(k.split, random) : 0
     let minus = k.minus ? between(k.minus, random) : 0
     minus = Math.min(minus, weakest * (times || 1) - 1) // the weakest friend always lands at least one
     const usual = (n && n < 3 ? 3 : USUAL[land - 1]) * rule.k + (rule.roll - 1) / 2
     const max = Math.max(1, Math.round(hits * ((usual + plus) * (times || 1) - minus) / (split || 1)))
-    return { id, kind, at: cell(f, x, y), hp: max, max, plus, minus, times, ...(split ? { split } : {}), awake: false, bubbles: MONSTERS[kind].bubbles || 0 }
+    return { id, kind, at: plan.places[id], hp: max, max, plus, minus, times, ...(split ? { split } : {}), awake: false, bubbles: MONSTERS[kind].bubbles || 0 }
   })
   f.rows.forEach((r, y) => [...r].forEach((c, x) => { if (c === 'o') b.rocks[cell(f, x, y)] = 2 }))
   wake(b); nextTurn(s)
@@ -73,7 +171,7 @@ export function wake (b) {
 // What stands in the way: the other side and boulders block; friends can be walked past but not stood on.
 const rocksAt = b => Object.keys(b.rocks).map(Number)
 export const wall = (b, side) => new Set([...(side === 'f' ? living(b) : awake(b)).map(u => u.at), ...rocksAt(b)])
-const taken = (b, side, me) => new Set((side === 'f' ? b.units : [...living(b), ...b.units]).filter(u => u !== me).map(u => u.at)) // nobody stops on a dizzy friend
+const taken = (b, side, me) => new Set((side === 'f' ? b.units : [...living(b), ...b.units]).filter(u => u !== me).map(u => u.at).concat(fieldOf(b).snags)) // nobody stops on a dizzy friend, or among thorns
 export function lights (s) {
   const b = s.battle; const u = mover(b)
   const st = stats(member(s, u.id))
@@ -85,9 +183,9 @@ export const foesNear = (b, at, reach) => living(b).filter(m => distance(fieldOf
   .sort((x, y) => distance(fieldOf(b), at, x.at) - distance(fieldOf(b), at, y.at) || x.id - y.id)
 export const rocksNear = (b, at) => rocksAt(b).filter(p => distance(fieldOf(b), at, p) === 1)
 
-// The walk a friend or monster takes toward the other side by itself.
+// The walk a friend or monster takes toward the other side by itself. It goes round thorns: slow walkers cannot cross them in one turn, and there is always a way round.
 export function approach (b, side, me, st) {
-  const f = fieldOf(b); const { dist, prev } = flood(f, me.at, st, wall(b, side)); const no = taken(b, side, me)
+  const f = fieldOf(b); const { dist, prev } = flood(f, me.at, st, new Set([...wall(b, side), ...f.snags])); const no = taken(b, side, me)
   const goals = side === 'f' ? living(b).map(m => m.at) : awake(b).filter(u => !u.shell || b.units.every(v => v.shell || !v.hp)).map(u => u.at)
   const pickEnd = (targets, reach) => {
     let end = null
@@ -123,6 +221,8 @@ export function nextTurn (s) {
           const near = living(b).filter(m => !m.awake).sort((x, y) => gap(x) - gap(y))[0]
           if (near) near.awake = true
         }
+        const down = b.quiet >= 3 && b.units.find(u => u.hp <= 0) // nobody has hit anything for a while: a dizzy friend may be lying in the only way through, and gets up again
+        if (down) { down.hp = Math.ceil(down.max / 2); shown.push({ kind: 'cast', unit: down.id, good: 'bell', on: [down.id], duration: 800 }) }
         if (CONTENT[b.n - 1]?.feature === 'wind' && b.round % 2 === 0) shown.push(blow(b, b.round % 4 === 2 ? 1 : -1))
       }
       b.round++; b.turn = 0; b.order = []
@@ -170,7 +270,7 @@ function blow (b, way) {
   for (const u of all) {
     const x = col(f, u.at) + way; if (x < 0 || x >= f.w) continue
     const p = cell(f, x, row(f, u.at))
-    if (ground(f, p) === '#' || ground(f, p) === '~' || b.rocks[p] || all.some(v => v !== u && v.at === p)) continue
+    if (ground(f, p) === '#' || ground(f, p) === '~' || ground(f, p) === 'x' || b.rocks[p] || all.some(v => v !== u && v.at === p)) continue
     moves.push({ side: 'used' in u ? 'f' : 'm', id: u.id, from: u.at, to: p }); u.at = p
   }
   return { kind: 'wind', way, moves, duration: 900 }
@@ -197,12 +297,12 @@ export function spellTargets (s, u, spell) {
   return spell === 'chop' && !foes.length ? rocksNear(b, u.at).map(p => 'rock' + p) : foes
 }
 function landing (b, u, m) {
-  const f = fieldOf(b); const no = new Set([...b.units.filter(v => v !== u).map(v => v.at), ...living(b).map(v => v.at), ...rocksAt(b)])
+  const f = fieldOf(b); const no = new Set([...b.units.filter(v => v !== u).map(v => v.at), ...living(b).map(v => v.at), ...rocksAt(b), ...f.snags])
   const spots = beside(f, m.at).filter(p => !no.has(p) && isFinite(cost(f, p, {})))
   return spots.length ? spots.sort((p, q) => distance(f, p, u.at) - distance(f, q, u.at))[0] : null
 }
 export function strikeTargets (s, u) {
-  const b = s.battle; const foes = foesNear(b, u.at, stats(member(s, u.id)).reach).map(m => m.id)
+  const b = s.battle; const foes = foesNear(b, u.at, stats(member(s, u.id)).reach).sort((x, y) => bops(s, u, x) - bops(s, u, y)).map(m => m.id) // a good shot before a bop
   return foes.length ? foes : rocksNear(b, u.at).map(p => 'rock' + p)
 }
 // Can this friend hit somebody from here, by hand or with a special they still have?
@@ -233,9 +333,8 @@ export function choices (q, random, level = 0) {
   return { ...q, tiles, index: 1, preview: false }
 }
 export function ask (s, random) {
-  const b = s.battle; const u = mover(b); const m = b.foes[b.target]; const st = stats(member(s, u.id))
-  const bonus = b.act === 'strike' ? 0 : (st.bonus || 0) + ({ chop: 1, comet: 2 }[b.act] || 0)
-  const rule = numbers(s); let a = star(s, u, bonus)
+  const b = s.battle; const u = mover(b); const m = b.foes[b.target]
+  const rule = numbers(s); let a = swing(s, u, b.act, m)
   if (rule.roll > 1) a += Math.floor(random() * rule.roll)
   if (m.split) while (a * m.times % m.split) a++ // it always shares out evenly
   const first = m.times ? { a, op: 'x', b: m.times } : m.plus ? { a, op: '+', b: m.plus } : { a, op: '-', b: m.minus }

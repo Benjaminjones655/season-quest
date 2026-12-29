@@ -23,16 +23,17 @@ export const CONTENT = [
 
 // Friends. steps: how far they go in a turn (heavy and small friends least, the elf most). guard: taken off every bonk.
 // uses: special attacks in one battle, and how many more each promotion brings (learns: one more from level 10 too).
+// fight: how much harder a fighter hits. bop: how little a magic or ranged friend does to a monster on the very next square.
 // own: what each kind of ground costs them. first/second: the two promotion choices each time.
 export const TEAM = {
-  rowan: { joins: 1, power: 3, hearts: 7, steps: 3, guard: 1, reach: 1, uses: 2, more: 1, own: {}, gear: 'sword', spells: [null, 'heal', 'bolt'], first: [{ power: 1 }, { steps: 1 }], second: [{ many: 2 }, { bonus: 2, far: 4 }] },
-  posy: { joins: 2, power: 2, hearts: 5, steps: 3, guard: 0, reach: 1, uses: 3, more: 1, learns: 'comet', own: {}, gear: 'wand', spells: ['dart', 'starburst', 'comet'], first: [{ power: 1 }, { uses: 1 }], second: [{ bonus: 1 }, { soothe: 2 }] },
-  thimble: { joins: 3, power: 4, hearts: 7, steps: 2, guard: 2, reach: 1, uses: 1, more: 0.5, own: { '^': 1 }, gear: 'axe', spells: ['chop'], first: [{ power: 1 }, { hearts: 2 }], second: [{ bonus: 1 }, { behind: true }] },
-  bristle: { joins: 4, power: 3, hearts: 6, steps: 3, guard: 1, reach: 1, uses: 1, more: 0.5, own: { T: 1, ',': 1 }, gear: 'glove', spells: ['dig'], first: [{ power: 1 }, { steps: 1 }], second: [{ around: true }, { far: 99 }] },
-  ember: { joins: 5, power: 3, hearts: 5, steps: 4, guard: 0, reach: 2, uses: 2, more: 1, fly: true, own: {}, gear: 'charm', shot: 'pw-rekindle', spells: ['rekindle'], first: [{ power: 1 }, { steps: 1 }], second: [{ all: true }, { far: 99 }] },
-  linnet: { joins: 6, power: 3, hearts: 5, steps: 5, guard: 0, reach: 3, uses: 2, more: 1, own: { T: 1 }, gear: 'bow', shot: 'fx-arrow', spells: ['arrows'], first: [{ reach: 1 }, { power: 1 }], second: [{ many: 2 }, { bonus: 1 }] },
+  rowan: { fight: 1.3, joins: 1, power: 3, hearts: 7, steps: 3, guard: 1, reach: 1, uses: 2, more: 1, own: {}, gear: 'sword', spells: [null, 'heal', 'bolt'], first: [{ power: 1 }, { steps: 1 }], second: [{ many: 2 }, { bonus: 2, far: 4 }] },
+  posy: { bop: 0.6, joins: 2, power: 2, hearts: 5, steps: 3, guard: 0, reach: 1, uses: 3, more: 1, learns: 'comet', own: {}, gear: 'wand', spells: ['dart', 'starburst', 'comet'], first: [{ power: 1 }, { uses: 1 }], second: [{ bonus: 1 }, { soothe: 2 }] },
+  thimble: { fight: 1.4, joins: 3, power: 4, hearts: 7, steps: 2, guard: 2, reach: 1, uses: 1, more: 0.5, own: { '^': 1 }, gear: 'axe', spells: ['chop'], first: [{ power: 1 }, { hearts: 2 }], second: [{ bonus: 1 }, { behind: true }] },
+  bristle: { fight: 1.2, joins: 4, power: 3, hearts: 6, steps: 3, guard: 1, reach: 1, uses: 1, more: 0.5, own: { T: 1, ',': 1 }, gear: 'glove', spells: ['dig'], first: [{ power: 1 }, { steps: 1 }], second: [{ around: true }, { far: 99 }] },
+  ember: { bop: 0.6, joins: 5, power: 3, hearts: 5, steps: 4, guard: 0, reach: 2, uses: 2, more: 1, fly: true, own: {}, gear: 'charm', shot: 'pw-rekindle', spells: ['rekindle'], first: [{ power: 1 }, { steps: 1 }], second: [{ all: true }, { far: 99 }] },
+  linnet: { bop: 0.6, joins: 6, power: 3, hearts: 5, steps: 5, guard: 0, reach: 3, uses: 2, more: 1, own: { T: 1 }, gear: 'bow', shot: 'fx-arrow', spells: ['arrows'], first: [{ reach: 1 }, { power: 1 }], second: [{ many: 2 }, { bonus: 1 }] },
   moss: { joins: 8, power: 3, hearts: 8, steps: 2, guard: 3, reach: 1, uses: 2, more: 1, own: { ',': 1 }, gear: 'staff', spells: ['shell'], first: [{ power: 1 }, { steps: 1 }], second: [{ soothe: 1 }, { wide: 2 }] },
-  crank: { joins: 9, power: 4, hearts: 9, steps: 3, guard: 2, reach: 3, uses: 1, more: 0.5, own: { ',': 1, T: 3, '^': 3 }, gear: 'cannon', shot: 'fx-cabbage', spells: ['boom'], first: [{ power: 1 }, { hearts: 2 }], second: [{ bonus: 1 }, { far: 5 }] }
+  crank: { bop: 0.6, joins: 9, power: 4, hearts: 9, steps: 3, guard: 2, reach: 3, uses: 1, more: 0.5, own: { ',': 1, T: 3, '^': 3 }, gear: 'cannon', shot: 'fx-cabbage', spells: ['boom'], first: [{ power: 1 }, { hearts: 2 }], second: [{ bonus: 1 }, { far: 5 }] }
 }
 // Sprite help by land: the freed spring sprite adds 3, the summer sprite 10. After that the hits multiply instead.
 export const HELP = [0, 3, 10, 0, 0]

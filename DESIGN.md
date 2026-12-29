@@ -1,5 +1,18 @@
 # Season Quest · Design brief
 
+## Version 0.5.0: battles that differ, and stronger fighters
+
+Asked for by the user on 2026-12-29: battles were repetitive. Where this differs from anything below, this is right.
+
+- **No two battles are laid out alike.** When a battle starts, `src/battle.js` draws up a plan: which part of a painting is used, which side the friends start on, what stands on the field, and where the monsters are. The plan is saved with the battle (`b.site`), so switching off changes nothing. The first battle of the game varies least.
+- **Things on the field,** four kinds, each drawn for all five lands. *Tall* (tree, palm, pine, pillar) and *wide* (log, sandstone, ice, wall) block the way. A *pool* can only be crossed by Ember, who flies. *Thorns* (urchins, ice shards, cogs) can be stepped through but nobody can stop there. Nothing ever closes off part of the field, and there is always a way round without thorns, which is the way friends and monsters take when they walk by themselves.
+- **Wayside fights** use a part of any painting of that land, with 2 to 5 monsters drawn at random. **Story battles** keep their own painting and their boss, seen from either side, with up to two more monsters than before or one fewer. With more monsters each is a little weaker, so a battle stays about as long.
+- **Monsters** stand in one of four ways: in packs, in a line, at the two edges, or scattered; never within five squares of a friend at the start.
+- **Fighters hit harder.** Thimble's hits are times 1.4, Rowan's 1.3, Bristle's 1.2, specials too. The swords number on every page includes it.
+- **Magic and ranged friends only bop up close.** Posy, Ember, Linnet and Crank do about 0.6 of their power to a monster on the next square, and full power from farther off. Their card shows the lower number while such a monster is chosen. Spells are not lowered. Their attacks look for a target farther off first, and beside a monster the menu offers their special first.
+- **After three rounds without a hit** a dizzy friend gets up with half their hearts, in case they lie in the only way through.
+- **Saves:** format 5. A battle saved by 0.4.0 goes on as it was, on its plain map.
+
 ## Version 0.4.0: what replaces both parts below
 
 Asked for by the user on 2026-12-29.
