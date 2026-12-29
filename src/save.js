@@ -150,7 +150,8 @@ function mendBattle (s, b) {
   if (Array.isArray(copy.units)) copy.units = copy.units.map(u => { const { cool, ...rest } = u || {}; return { ...rest, used: whole(rest.used, 0, 99) ? rest.used : 0 } })
   const f = fieldOf(copy)
   const at = p => whole(p, 0, f.w * f.h - 1) && isFinite(cost(f, p, { fly: true })) && ground(f, p) !== 'x'
-  const ok = Array.isArray(copy.units) && copy.units.length === fresh.units.length && copy.units.every(u => s.team.some(m => m.id === u?.id) && at(u.at) && whole(u.hp, 0, u.max) && whole(u.max, 1, 46)) &&
+  const on = (u, p) => TEAM[u.id].soar ? whole(p, 0, f.w * f.h - 1) : at(p) // Ember may be hovering over anything
+  const ok = Array.isArray(copy.units) && copy.units.length === fresh.units.length && copy.units.every(u => s.team.some(m => m.id === u?.id) && on(u, u.at) && whole(u.hp, 0, u.max) && whole(u.max, 1, 46)) &&
     Array.isArray(copy.foes) && whole(copy.foes.length, 1, 14) && copy.foes.every((m, i) => m?.id === i && MONSTERS[m.kind] && at(m.at) && whole(m.max, 1, 999) && whole(m.hp, 0, m.max) && (['plus', 'minus', 'times', 'split'].every(k => { const r = numbers(s).foes[m.kind]?.[k]; return r ? whole(m[k], 1, r[1]) : !m[k] })) && whole(m.bubbles, 0, 3)) &&
     new Set([...copy.units, ...living(copy)].map(u => u.at)).size === copy.units.length + living(copy).length &&
     awake(copy).length && living(copy).length && Array.isArray(copy.order) && copy.order.every(o => Array.isArray(o) && (o[0] === 'f' ? copy.units[o[1]] : copy.foes[o[1]])) && copy.order[copy.turn]?.[0] === 'f' && copy.units[copy.order[copy.turn][1]].hp > 0 &&
@@ -161,7 +162,7 @@ function mendBattle (s, b) {
   const u = copy.units[copy.order[copy.turn][1]]
   if (copy.phase === 'question' && goodQuestion(copy)) return copy
   Object.assign(copy, { phase: copy.moved ? 'menu' : 'walk', cursor: u.at, target: null, act: null, q: null, pick: 0, picked: false })
-  if (!at(copy.from)) copy.from = u.at
+  if (!on(u, copy.from)) copy.from = u.at
   return copy
 }
 function goodSite (b, land, n) {
@@ -247,4 +248,27 @@ export function heading (s) {
   let next = wayTo(s, target)[1]
   if (next === undefined) next = beside(placeOf(s), s.at).find(p => !solid(s, p) && !doorAt(s, p))
   return next === undefined ? null : ['left', 'right', 'up', 'down'].find(b => step(placeOf(s), s.at, b) === next)
+}
+
+// ---- two players together
+// What a friend needs to join a battle: only the battle, the team and the bag, cut into pieces small enough to send.
+export const PIECE = 330
+const ordered = v => Array.isArray(v) ? v.map(ordered) : v && typeof v === 'object' ? Object.fromEntries(Object.keys(v).sort().map(k => [k, ordered(v[k])])) : v
+// One number for how a battle stands, so two Cubbies can tell that they still agree. Both must be on the same version.
+export function standing (s) {
+  if (!s.battle) return 0
+  const { start, ...b } = s.battle; let h = 2166136261
+  for (const c of JSON.stringify([ordered(b), ordered(s.bag), s.level])) { h ^= c.charCodeAt(0); h = Math.imul(h, 16777619) }
+  return h >>> 0
+}
+export function parcel (s) {
+  const { start, ...battle } = s.battle
+  const text = JSON.stringify({ v: SAVE_VERSION, begun: true, won: s.won, level: s.level, land: s.land, wilds: s.wilds, team: s.team, bag: s.bag, asked: s.asked, battle }).replaceAll('"', "'")
+  return Array.from({ length: Math.ceil(text.length / PIECE) }, (_, i) => text.slice(i * PIECE, (i + 1) * PIECE))
+}
+export function unparcel (pieces, hash) { // null unless every part of it makes sense and it is the very same battle
+  try {
+    const s = repair(JSON.parse(pieces.join('').replaceAll("'", '"')))
+    return s.battle && standing(s) === hash ? Object.assign(s, { scene: null, spoils: null, begun: true }) : null
+  } catch (_) { return null }
 }

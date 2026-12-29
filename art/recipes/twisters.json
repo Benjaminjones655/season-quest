@@ -1,0 +1,49 @@
+{
+ "cols": 5,
+ "rows": 3,
+ "names": [
+  "tw-gust",
+  "tw-blaze",
+  "tw-frost",
+  "tw-rocks",
+  "tw-storm",
+  "tw-gust-b",
+  "tw-blaze-b",
+  "tw-frost-b",
+  "tw-rocks-b",
+  "tw-storm-b",
+  "ui-gust",
+  "ui-blaze",
+  "ui-frost",
+  "ui-rocks",
+  "ui-storm"
+ ],
+ "height": {
+  "tw-gust": 104,
+  "tw-gust-b": 104,
+  "tw-blaze": 104,
+  "tw-blaze-b": 104,
+  "tw-frost": 104,
+  "tw-frost-b": 104,
+  "tw-rocks": 104,
+  "tw-rocks-b": 104,
+  "tw-storm": 104,
+  "tw-storm-b": 104,
+  "ui-gust": 26,
+  "ui-blaze": 26,
+  "ui-frost": 26,
+  "ui-rocks": 26,
+  "ui-storm": 26
+ },
+ "flat": [],
+ "colors": 36,
+ "tol": 48,
+ "specks": 2,
+ "pocket": 24,
+ "sheet": "twisters.png",
+ "refs": [
+  "art/src/effects.png"
+ ],
+ "prompt": "16-bit Sega Genesis fantasy adventure pixel art, rounded friendly characters, dark colored outlines, two or three shades per color, bright storybook colors, clear shapes. No text, nothing scary. Use the reference only for pixel style, outline and palette. A clean sprite sheet on a perfectly uniform pure bright magenta #FF00FF background with no ground shadows, no grid lines, no scene and no labels. Exactly 5 columns by 3 rows of equal cells, 15 separate sprites, landscape 3:2. Every sprite is centred in its own cell, fills at most 75 percent of it, never touches or crosses into a neighbour, and its whole silhouette is visible. Chunky crisp pixels. Fifteen bold tornadoes for a side-view fantasy battle, each a complete funnel, wide at the top and narrow at the bottom, taller than it is wide, solid and chunky with dark outlines, friendly and not scary, no faces. No purple, pink or magenta anywhere. Five columns: column 1 is made of wind: pale blue-white swirling air with little leaves and feathers; column 2 is made of fire: swirling orange, red and yellow flames with glowing sparks; column 3 is made of ice: swirling pale blue frost full of snowflakes and rounded ice crystals; column 4 is made of rocks: swirling sandy brown dust full of flying grey and brown boulders; column 5 is made of thunder: a swirling dark blue storm cloud with bright yellow lightning bolts and bands of rainbow light. Row 1: the big detailed tornado leaning slightly left. Row 2: the same big tornado a moment later, its bands turned and leaning slightly right, same size. Row 3: a very simple chunky icon of the same tornado with only three or four thick bands.",
+ "model": "OpenAI gpt-image (built-in ImageGen)"
+}

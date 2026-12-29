@@ -24,20 +24,25 @@ export const CONTENT = [
 // Friends. steps: how far they go in a turn (heavy and small friends least, the elf most). guard: taken off every bonk.
 // uses: special attacks in one battle, and how many more each promotion brings (learns: one more from level 10 too).
 // fight: how much harder a fighter hits. bop: how little a magic or ranged friend does to a monster on the very next square.
+// soar: high above everything, so no ground, tree, wall, water or boulder is ever in the way.
+// twists: the tornado at the start, then the one each promotion choice adds.
 // own: what each kind of ground costs them. first/second: the two promotion choices each time.
 export const TEAM = {
   rowan: { fight: 1.3, joins: 1, power: 3, hearts: 7, steps: 3, guard: 1, reach: 1, uses: 2, more: 1, own: {}, gear: 'sword', spells: [null, 'heal', 'bolt'], first: [{ power: 1 }, { steps: 1 }], second: [{ many: 2 }, { bonus: 2, far: 4 }] },
   posy: { bop: 0.6, joins: 2, power: 2, hearts: 5, steps: 3, guard: 0, reach: 1, uses: 3, more: 1, learns: 'comet', own: {}, gear: 'wand', spells: ['dart', 'starburst', 'comet'], first: [{ power: 1 }, { uses: 1 }], second: [{ bonus: 1 }, { soothe: 2 }] },
-  thimble: { fight: 1.4, joins: 3, power: 4, hearts: 7, steps: 2, guard: 2, reach: 1, uses: 1, more: 0.5, own: { '^': 1 }, gear: 'axe', spells: ['chop'], first: [{ power: 1 }, { hearts: 2 }], second: [{ bonus: 1 }, { behind: true }] },
+  thimble: { fight: 1.4, joins: 3, power: 4, hearts: 7, steps: 3, guard: 2, reach: 1, uses: 2, more: 0.5, own: { '^': 1, ',': 1 }, gear: 'axe', spells: ['chop'], first: [{ power: 1 }, { hearts: 2 }], second: [{ bonus: 1 }, { behind: true }] },
   bristle: { fight: 1.2, joins: 4, power: 3, hearts: 6, steps: 3, guard: 1, reach: 1, uses: 1, more: 0.5, own: { T: 1, ',': 1 }, gear: 'glove', spells: ['dig'], first: [{ power: 1 }, { steps: 1 }], second: [{ around: true }, { far: 99 }] },
-  ember: { bop: 0.6, joins: 5, power: 3, hearts: 5, steps: 4, guard: 0, reach: 2, uses: 2, more: 1, fly: true, own: {}, gear: 'charm', shot: 'pw-rekindle', spells: ['rekindle'], first: [{ power: 1 }, { steps: 1 }], second: [{ all: true }, { far: 99 }] },
+  ember: { bop: 0.6, joins: 5, power: 3, hearts: 5, steps: 6, guard: 0, reach: 2, uses: 2, more: 1, fly: true, soar: true, own: {}, gear: 'charm', shot: 'ui-gust', spells: ['rekindle'], twists: ['gust', ['blaze', 'frost'], ['rocks', 'storm']], first: [{ power: 1 }, { steps: 1 }], second: [{ all: true }, { far: 99 }] },
   linnet: { bop: 0.6, joins: 6, power: 3, hearts: 5, steps: 5, guard: 0, reach: 3, uses: 2, more: 1, own: { T: 1 }, gear: 'bow', shot: 'fx-arrow', spells: ['arrows'], first: [{ reach: 1 }, { power: 1 }], second: [{ many: 2 }, { bonus: 1 }] },
-  moss: { joins: 8, power: 3, hearts: 8, steps: 2, guard: 3, reach: 1, uses: 2, more: 1, own: { ',': 1 }, gear: 'staff', spells: ['shell'], first: [{ power: 1 }, { steps: 1 }], second: [{ soothe: 1 }, { wide: 2 }] },
+  moss: { joins: 8, power: 3, hearts: 8, steps: 3, guard: 3, reach: 1, uses: 2, more: 1, own: { ',': 1 }, gear: 'staff', spells: ['shell'], first: [{ power: 1 }, { steps: 1 }], second: [{ soothe: 1 }, { wide: 2 }] },
   crank: { bop: 0.6, joins: 9, power: 4, hearts: 9, steps: 3, guard: 2, reach: 3, uses: 1, more: 0.5, own: { ',': 1, T: 3, '^': 3 }, gear: 'cannon', shot: 'fx-cabbage', spells: ['boom'], first: [{ power: 1 }, { hearts: 2 }], second: [{ bonus: 1 }, { far: 5 }] }
 }
 // Sprite help by land: the freed spring sprite adds 3, the summer sprite 10. After that the hits multiply instead.
 export const HELP = [0, 3, 10, 0, 0]
-export const USUAL = [4, 8, 15, 7, 9] // the hit a well-equipped friend has in each land, for sizing monsters
+export const USUAL = [4, 8, 15, 7, 9] // the least a monster is sized for in each land: the hit a friend has there. A team that hits harder than this meets tougher monsters
+export const TOUGH = [1, 1.2, 1.4, 1.5, 1.6] // how many of those hits a monster takes, by land, on top of its own number
+export const SMALL = 0.62 // every third monster is a small one that often goes in one good hit
+export const ALERT = [6, 7, 8, 9, 9] // how near a friend comes, in squares, before a sleeping monster wakes, by land
 // The three number levels, picked when a game begins. 0 is easy: the plain numbers in MONSTERS. 1 is for first and second grade
 // (within 20, then within 100, then fives and tens of a kind), 2 for third and fourth (two and three figures, tables, sharing out).
 // Friends, monsters, shops and maps are the same in all three; only the numbers in the sums are bigger. By land:
@@ -63,15 +68,15 @@ export const MONSTERS = {
   Snapper: { art: 'snapper', steps: 2, reach: 1, bonk: 2, minus: [2, 4] },
   Sunbug: { art: 'sunbug', steps: 3, reach: 1, bonk: 2, minus: [1, 2], fly: true },
   'King Snapper': { art: 'king', steps: 2, reach: 1, bonk: 4, minus: [5, 5], boss: true },
-  Gourdling: { art: 'gourdling', steps: 3, reach: 1, bonk: 3, minus: [5, 8] },
-  Leafcrow: { art: 'leafcrow', steps: 4, reach: 1, bonk: 2, plus: [1, 3], fly: true },
-  'Acorn Slinger': { art: 'slinger', steps: 2, reach: 2, bonk: 2, minus: [3, 5] },
+  Gourdling: { art: 'gourdling', steps: 3, reach: 1, bonk: 4, minus: [5, 8] },
+  Leafcrow: { art: 'leafcrow', steps: 4, reach: 1, bonk: 3, plus: [1, 3], fly: true },
+  'Acorn Slinger': { art: 'slinger', steps: 3, reach: 2, bonk: 3, minus: [3, 5] },
   Scarecrow: { art: 'scarecrow', steps: 3, reach: 1, bonk: 5, minus: [9, 9], boss: true },
-  Nipper: { art: 'nipper', steps: 3, reach: 1, bonk: 4, times: [2, 3] },
-  'Snow Lobber': { art: 'lobber', steps: 2, reach: 2, bonk: 4, times: [3, 3] },
+  Nipper: { art: 'nipper', steps: 3, reach: 1, bonk: 5, times: [2, 3] },
+  'Snow Lobber': { art: 'lobber', steps: 3, reach: 2, bonk: 4, times: [3, 3] },
   'Frost Bear': { art: 'bear', steps: 3, reach: 1, bonk: 6, times: [2, 2], boss: true },
-  Clockling: { art: 'clockling', steps: 3, reach: 1, bonk: 5, times: [2, 3], minus: [3, 6] },
-  Kite: { art: 'kite', steps: 4, reach: 1, bonk: 4, times: [3, 3], minus: [2, 5], fly: true },
+  Clockling: { art: 'clockling', steps: 3, reach: 1, bonk: 6, times: [2, 3], minus: [3, 6] },
+  Kite: { art: 'kite', steps: 4, reach: 1, bonk: 5, times: [3, 3], minus: [2, 5], fly: true },
   Morwick: { art: 'morwick', steps: 3, reach: 2, bonk: 6, times: [2, 2], minus: [7, 7], boss: true, bubbles: 3 }
 }
 // Growing. A level is 100 points, like the old strategy games. Hits and pops earn some, and so does every win, more of it in the later lands.

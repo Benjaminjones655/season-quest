@@ -170,6 +170,27 @@ def cut_sheet(sheet_path, out, recipe, sizes=None):
     return done
 
 
+STEPS = (('front', 'step'), ('side', 'stride'), ('back', 'up1', 'up2'), ('map', 'hop'))
+
+
+def steady(at, pictures):
+    """The frames of one walk share a middle: each later frame is moved sideways to where its head and body cover the first one best."""
+    for name in list(at):
+        base, _, pose = name.rpartition('-')
+        group = next((g for g in STEPS if g[0] == pose), None)
+        if not group or f'{base}-{group[1]}' not in at: continue
+        first = np.asarray(pictures[name]).astype(float); h, w = first.shape[:2]; at[name]['foot'][0] = w // 2; top = max(6, int(h * 0.62))
+        for other in group[1:]:
+            if f'{base}-{other}' not in at: continue
+            second = np.asarray(pictures[f'{base}-{other}']).astype(float); h2, w2 = second.shape[:2]; rows = min(top, h2); best = None
+            for shift in range(-8, 9):  # where the second picture starts, counted from the first one's left edge
+                pad = 40; one = np.zeros((rows, w + w2 + 2 * pad, 4)); two = one.copy()
+                one[:, pad:pad + w] = first[:rows]; two[:, pad + shift:pad + shift + w2] = second[:rows]
+                gap = np.abs(one[..., 3] - two[..., 3]).sum() + np.abs(one[..., :3] * (one[..., 3:] > 0) - two[..., :3] * (two[..., 3:] > 0)).sum() / 3
+                if best is None or gap < best[0]: best = (gap, shift)
+            at[f'{base}-{other}']['foot'][0] = w // 2 - best[1]
+
+
 def pack(game, records):
     """art/web/*.png onto one sheet. records: {name: recipe name}. Writes art/atlas.png and art/atlas.js."""
     web = game / 'art' / 'web'; items = []
@@ -186,6 +207,7 @@ def pack(game, records):
         ax = int(round((foot.min() + foot.max() + 1) / 2)) if len(foot) else im.width // 2
         at[name] = {'at': [x, y, im.width, im.height], 'foot': [ax, im.height], 'recipe': records.get(name), 'sha256': digest}
         x += im.width + 1; row = max(row, im.height)
+    steady(at, {name: im for name, im, _ in items})
     sheet = Image.new('RGBA', (W, y + row + 1), (0, 0, 0, 0))
     for name, im, _ in items: sheet.paste(im, tuple(at[name]['at'][:2]))
     sheet.save(game / 'art' / 'atlas.png', optimize=True)

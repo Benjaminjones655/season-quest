@@ -1,0 +1,58 @@
+{
+ "cols": 4,
+ "rows": 4,
+ "names": [
+  "pal-0",
+  "pal-1",
+  "ring-0",
+  "ring-1",
+  "corner-0",
+  "corner-1",
+  "ui-friends",
+  "ui-duo",
+  "ui-give",
+  "ui-type",
+  "ui-yes",
+  "ui-no",
+  "ui-offline",
+  "ui-wait",
+  "ui-mine",
+  "ui-part"
+ ],
+ "height": {
+  "default": 28,
+  "pal-0": 20,
+  "pal-1": 20,
+  "ring-0": 13,
+  "ring-1": 13,
+  "corner-0": 34,
+  "corner-1": 34,
+  "ui-duo": 84,
+  "ui-friends": 30,
+  "ui-give": 44,
+  "ui-type": 44,
+  "ui-offline": 26,
+  "ui-wait": 22,
+  "ui-mine": 24,
+  "ui-part": 30
+ },
+ "flat": [
+  "corner-0",
+  "corner-1",
+  "ring-0",
+  "ring-1",
+  "ui-part",
+  "ui-wait"
+ ],
+ "colors": 36,
+ "tol": 48,
+ "specks": 2,
+ "pocket": 24,
+ "sheet": "together.png",
+ "refs": [
+  "art/src/things.png",
+  "art/src/walk-rowan.png"
+ ],
+ "prompt": "16-bit Sega Genesis fantasy adventure pixel art, rounded friendly characters, dark colored outlines, two or three shades per color, bright storybook colors, clear shapes. No text, nothing scary. Use the reference only for pixel style, outline and palette. A clean sprite sheet on a perfectly uniform pure bright magenta #FF00FF background with no ground shadows, no grid lines, no scene and no labels. Exactly 4 columns by 4 rows of equal cells, 16 separate sprites, landscape 3:2. Every sprite is centred in its own cell, fills at most 75 percent of it, never touches or crosses into a neighbour, and its whole silhouette is visible. Chunky crisp pixels. Sixteen bold clear game objects. No purple, pink or magenta anywhere. In reading order: a round royal blue badge with a white star; the same round badge in bright orange with a white star; a flat thin royal blue ring lying on the ground seen at a low angle, a wide ellipse with an empty middle, like a hoop; the same flat ring in bright orange; an L-shaped picture-frame corner ornament for the TOP LEFT corner, royal blue with gold trim and a small star, one arm going right and one arm going down; the same TOP LEFT corner ornament in bright orange with gold trim; two hands giving a high five with a small spark; two small heroes standing back to back ready for adventure, on the left a copper-haired boy with a blue cape, on the right a copper-haired boy with an orange cape, wooden swords crossed above their heads; a golden ticket with a star and sound waves coming out of it, being held up; a golden ticket with a blank line and a blue pencil writing on it; a round green sign with a thick white check mark; a round red sign with a thick white cross; a small grey rain cloud with a broken link of chain; a small wooden hourglass with blue sand; a pointing hand in a white glove pressing a round red button; a wooden door standing open with an arrow going out.",
+ "model": "OpenAI gpt-image (built-in ImageGen)"
+}

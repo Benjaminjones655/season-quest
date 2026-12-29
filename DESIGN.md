@@ -1,5 +1,13 @@
 # Season Quest · Design brief
 
+## Version 0.6.0: a fairer fight, a flying phoenix
+
+- **Hearts:** a monster takes the hit of a typical friend in this team times `TOUGH` for the land (1, 1.2, 1.4, 1.5, 1.6). Every third one is `SMALL` (0.62) and often goes in one. Monsters wake at `ALERT` squares (6 to 9).
+- **Slow friends first:** the fewer steps, the nearer the front at the start. Thimble's leap lands him beside the monster.
+- **Soar:** the phoenix pays 1 for every square and nothing blocks him but another figure.
+- **Tornadoes:** `twists` in `src/content.js`: gust, then blaze or frost, then rocks or storm. The newest comes first in the list and an older one stays with it. They share his uses with the reviving feather.
+- **Still corners:** during a walk the corner pictures are placed for where the walk ends.
+
 ## Version 0.5.0: battles that differ, and stronger fighters
 
 Asked for by the user on 2026-12-29: battles were repetitive. Where this differs from anything below, this is right.
@@ -161,6 +169,8 @@ Every encounter introduces one visible idea and remains finishable by pressing A
 **Approved First Meadow revision.** Characters stand still until their turn is confirmed. Show a full equation beneath them with a live preview of the selected answer. First attack on turn three on the direct route. This meadow gives Rowan three movement points. The Mudlumps start farther up the same map and approach at two points per turn. These values supersede the original pitch for this battle. Leave every later encounter unchanged until its build step.
 
 **First Meadow art revision.** Use one continuous landscape per map view. Overlay a translucent grid only on playable ground. Plant the boots and Mudlumps on contact shadows and reserve walking poses for movement. Frame the duel over Rowan’s shoulder, with the Mudlump farther uphill. Use six original poses for guard, crouch, ascent, peak, slash and landing. Place crossed swords under Rowan and a flower shield under the Mudlump. The shield still shows its soft spot bonus. Keep the addition sign, answer choices and damage rules.
+
+**0.7.0, two players.** Asked for on 2026-12-29: see each other on the map, a notice to join a friend's battle, and turns that pass between the players with a clear sign of who is in control. Each Cubby keeps its own game; a battle belongs to whoever found it. The rules are the same as alone and nobody can lose. Blue is whoever showed the ticket, orange whoever typed it, on both screens.
 
 ## 12. Name
 

@@ -28,7 +28,9 @@ export const beside = (f, p) => SIDES.map(b => step(f, p, b)).filter(q => q !== 
 const COST = { '.': 1, o: 1, ',': 2, T: 2, '^': 2, x: 2 }
 export function cost (f, p, mover) {
   const g = ground(f, p)
-  if (g === '#' || g === undefined) return Infinity
+  if (g === undefined) return Infinity
+  if (mover.soar) return 1
+  if (g === '#') return Infinity
   if (mover.fly) return 1
   return mover.own?.[g] ?? COST[g] ?? Infinity
 }

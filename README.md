@@ -17,6 +17,10 @@ Open http://127.0.0.1:8000/index.html
 | B | X | Back. While travelling, open the bag and see the team. In battle, undo or see the whole map. After a battle, skip ahead |
 | Start | Enter | Pause |
 
+## Play with a friend
+
+On two Cubbies: on the saved-games page press Up, then Right, then A on the two hands. One player picks the raised ticket and reads out the six numbers; the other picks the ticket with the pencil and types them. Then each opens a game and walks about. When one finds a battle, the other is asked to join, and you take turns.
+
 ## Development
 
 - `src/content.js` holds friends, monsters, shops, quest items and story. `src/art.js` lists the pictures and holds every map; `tools/pack.py` and `tools/worlds.py` write their parts of it.

@@ -1,9 +1,9 @@
 import { CONTENT, TEAM, MONSTERS, GOODS, GROW, QUEST, HELP, LEVELS } from './content.js'
-import { PLACES } from './art.js'
+import { PLACES, WILDS } from './art.js'
 import { CANVAS, CELL, CROSS, DUEL as D, TALK, SHOP, PAGE, HUD } from './layout.js'
 import { col, row, distance } from './layout.js'
 import { fieldOf, siteOf, PROPS, stats as every, member, mover, living, look, star, swing, spellsOf, spellTargets, goodUsable, usesLeft, nextGear, canPromote } from './battle.js'
-import { PACE, sideOf, TALLY, LETTERS, learned, goodsHere } from './game.js'
+import { PACE, sideOf, TALLY, LETTERS, learned, goodsHere, FACES } from './game.js'
 import { games, heroName, placeOf, spots, wildAt, chestAt, storyAt, wildKind, folkAt, heading, carrierAt, boatAt, inBag, canOpen, questItem } from './save.js'
 
 const [W, H] = CANVAS
@@ -13,7 +13,7 @@ const clamp = (n, a = 0, b = 1) => Math.max(a, Math.min(b, n))
 const lerp = (a, b, p) => a + (b - a) * p
 const middle = { from: 'middle' }
 const STATS = { hearts: 'heart', steps: 'ui-feet', power: 'ui-strike', guard: 'ui-shield' } // always these four: heart, feet, swords, shield
-const SPELL = { dart: 'ui-dart', starburst: 'pw-starburst', comet: 'ui-comet', chop: 'pw-chop', dig: 'pw-dig', rekindle: 'pw-rekindle', arrows: 'pw-arrows', shell: 'pw-shell', boom: 'pw-boom', heal: 'pw-heal', bolt: 'pw-bolt' }
+const SPELL = { dart: 'ui-dart', starburst: 'pw-starburst', comet: 'ui-comet', chop: 'pw-chop', dig: 'pw-dig', rekindle: 'pw-rekindle', arrows: 'pw-arrows', shell: 'pw-shell', boom: 'pw-boom', heal: 'pw-heal', bolt: 'pw-bolt', gust: 'ui-gust', blaze: 'ui-blaze', frost: 'ui-frost', rocks: 'ui-rocks', storm: 'ui-storm' }
 
 // Everything on screen comes from the sheet or a painting. These are the few ways of putting it there.
 function painter (ctx, art) {
@@ -23,6 +23,8 @@ function painter (ctx, art) {
     ctx.save(); ctx.translate(Math.round(x), Math.round(y)); if (angle) ctx.rotate(angle)
     ctx.scale((w || sw) / sw, (h || sh) / sh); art.draw(ctx, name, 0, 0, middle); ctx.restore()
   }
+  // A big picture of somebody on a page, by the middle of the picture rather than the feet, and never wider than most.
+  const portrait = (name, x, y, most = 116) => { const [w, h] = art.size(name); const k = Math.min(1, most / w); sprite(name, x, y - h * k / 2, w * k, h * k) }
   const stand = (name, x, y, tilt = 0, flip = false) => tilt ? sprite(name, x, y - art.size(name)[1] / 2, null, null, tilt) : art.draw(ctx, name, x, y, { flip })
   const alpha = (value, fn) => { const old = ctx.globalAlpha; ctx.globalAlpha = old * value; fn(); ctx.globalAlpha = old }
   const place = (name, x = 0, y = 0) => { const p = PLACES[name]; art.picture(ctx, p.pic, x - p.at[0], y - p.at[1]) }
@@ -58,7 +60,7 @@ function painter (ctx, art) {
     alpha(0.45, () => sprite('shade', x + w / 2, y, w + 6, 9))
     if (part > 0) { ctx.save(); ctx.beginPath(); ctx.rect(x, y - 2, Math.max(1, Math.round(w * clamp(part))), 4); ctx.clip(); sprite(name, x + w / 2, y, w + 8, 12); ctx.restore() }
   }
-  return { ctx, art, sprite, stand, alpha, place, scene, panel, digits, word, span, tag, bar }
+  return { ctx, art, sprite, stand, portrait, alpha, place, scene, panel, digits, word, span, tag, bar }
 }
 
 const stats = m => { const st = every(m); return { ...st, power: st.might } } // the swords a page shows
@@ -67,7 +69,7 @@ function figure (paint, base, dir, moving, time, x, y) { // a friend on a map: f
   const beat = moving && Math.floor(time / 110) % 2 === 0
   const pose = dir === 'up' ? (moving ? (base.startsWith('rowan') ? ['up1', 'back', 'up2', 'back'][Math.floor(time / 90) % 4] : beat ? 'up1' : 'up2') : 'back') : dir === 'down' || !dir ? (beat ? 'step' : 'front') : beat ? 'stride' : 'side'
   paint.alpha(0.5, () => paint.sprite('shade', x, y - 2, 20, 6))
-  paint.stand(`${base}-${pose}`, x, y, 0, dir === 'left')
+  paint.stand(`${base}-${pose}`, x, y - (base.startsWith('ember') ? 9 + Math.round(Math.sin(time / 260)) : 0), 0, dir === 'left') // the phoenix never touches the ground
 }
 const facing = (f, from, to) => col(f, to) > col(f, from) ? 'right' : col(f, to) < col(f, from) ? 'left' : row(f, to) < row(f, from) ? 'up' : 'down'
 // Where along a path a walker is: x and y in squares, and which way they face.
@@ -115,6 +117,12 @@ function roam (frame, paint, shake, eye = null) { // eye: look somewhere else th
   }
   const px = cx + (x + 0.5) * CELL + (g.walk ? 0 : shake); const py = cy + (y + 1) * CELL - 2
   const lift = g.hop !== null && time - g.hop < 320 ? arc((time - g.hop) / 320) * 9 : 0
+  const pal = g.pal // the friend, on the same road
+  if (pal && pal.land === s.land && pal.place === s.place) {
+    const q = pal.walk ? clamp((time - pal.walk.start) / pal.walk.ms) : 0; const at = pal.walk ? [lerp(X(pal.walk.from), X(pal.walk.to), q), lerp(Y(pal.walk.from), Y(pal.walk.to), q)] : [X(pal.at), Y(pal.at)]
+    list.push([at[1] - 1, () => { alpha(pal.on ? 1 : 0.45, () => { sprite('ring-' + (1 - pal.me), at[0], at[1] - 1); figure(paint, 'rowan-' + pal.look, pal.face, !!pal.walk, time, ...at) }); sprite(pal.fight || pal.busy ? 'ui-strike' : 'pal-' + (1 - pal.me), at[0], at[1] - 42 + Math.sin(time / 300) * 1.5, ...(pal.fight || pal.busy ? [] : [13, 13])) }])
+  }
+  if (pal) list.push([py - 0.5, () => sprite('ring-' + pal.me, px, py - 1)])
   list.push([py, () => { if (lift) paint.alpha(0.4, () => sprite('shade', px, py - 2, 18, 5)); figure(paint, skin(s, 'rowan'), s.face, !!g.walk, time, px, py - lift) }])
   for (const [, fn] of list.sort((a, b) => a[0] - b[0])) fn()
   if (g.opening && time - g.opening.start < 1100) {
@@ -124,6 +132,7 @@ function roam (frame, paint, shake, eye = null) { // eye: look somewhere else th
   }
   if (eye) return
   paint.panel(HUD.left - 2, HUD.top - 3, 50, 20); paint.tag('ui-coin', s.coins, HUD.left + 9, HUD.top + 7)
+  if (g.pal || g.parted) palChip(frame, paint)
   if (hint?.target === 'way') {
     const dir = heading(s); const [dx, dy] = { left: [-1, 0], right: [1, 0], up: [0, -1], down: [0, 1] }[dir] || [0, 0]; const out = 24 + Math.sin(time / 160) * 3
     if (dir) sprite('arrow', px + dx * out, py - 12 + dy * out, 18, 15, Math.atan2(dy, dx))
@@ -185,6 +194,7 @@ function board (frame, paint, shake, bob) {
     const base = skin(s, v.id); const lift = a?.kind === 'cheer' || (a?.kind === 'cast' && a.on.includes(v.id)) ? arc((p * 2) % 1) * 7 : 0
     list.push([y, () => {
       if (v.hp <= 0) { alpha(0.8, () => stand(base + '-front', x, y + 3, 1.35)); for (let i = 0; i < 3; i++) sprite('dust', x + Math.cos(time / 200 + i * 2.1) * 9, y - 14 + Math.sin(time / 200 + i * 2.1) * 3); return }
+      if (v === u && g.duo) sprite('ring-' + g.duo.who, x, y - 1)
       figure(paint, base, go ? moving.dir : v === u && g.mode === 'walk' ? 'down' : site.flip ? 'left' : 'right', go || (v === u && !a), go ? time : time / 3, x, y - lift)
       if (v.shell) sprite('pw-shell', x + 9, y - 27, 16, 11)
       if (v.candy) sprite('ui-sparkle', x - 9, y - 26, 13, 13)
@@ -206,11 +216,14 @@ function board (frame, paint, shake, bob) {
   if (g.overview) return
   if (a?.kind === 'nap') alpha(arc(p) * 0.9, () => { for (let i = 0; i < 5; i++) sprite('ui-moon', 100 + i * 40, 90 + Math.sin(time / 200 + i) * 8, 30, 33) })
   if (a?.kind === 'level') return levelUp(frame, paint)
+  // While somebody walks, the turn order and the card stay where they will be when the walk is over.
+  const to = a?.kind === 'walk' ? a.path.at(-1) : null; const [ex, ey] = to === null ? [fx, fy] : [X(to), Y(to)]; const [vx, vy] = to === null ? [cx, cy] : camera(ex, ey, at[2], at[3])
   const mx = CROSS.x[fx + cx < W / 2 + 12 ? 1 : 0]; const my = CROSS.y[fy + cy > 168 ? 0 : 1]
   const busy = g.menu && !g.menu.goods && !g.menu.spells?.length ? [[mx, my, 9], ...['up', 'left', 'right', 'down'].map(k => [mx + CROSS[k][0], my + CROSS[k][1], 9])] : []
-  const spot = corner([...busy, ...b.units, ...living(b)].map(v => [X(v.at) + cx, Y(v.at) + cy - 12, 1]).concat([[fx + cx, fy + cy - 12, 4]]), fx + cx < W / 2, !g.menu)
+  const stays = [...b.units.filter(v => !(to !== null && a.side === 'f' && v.id === a.id)), ...living(b).filter(v => !(to !== null && a.side === 'm' && v.id === a.id))]
+  const spot = corner(stays.map(v => [X(v.at) + vx, Y(v.at) + vy - 12, 1]).concat(busy, [[ex + vx, ey + vy - 12, 4]]), ex + vx < W / 2, !g.menu && !a)
   turnsAhead(paint, s, b, ...spot)
-  if (u && !a) plate(paint, s, u, ...spot)
+  if (u && (!a || (a.kind === 'walk' && a.side === 'f' && a.id === u.id))) plate(paint, s, u, ...spot)
   if (g.menu) menu(frame, paint, shake, bob, mx, my)
   if (hint?.target === 'walk') sprite('crosspad', clamp(fx + cx + 34, 30, 330), clamp(fy + cy - 14, 20, 220), 26, 27, Math.sin(time / 190) * 0.13)
   if (hint?.target === 'target') { sprite('back', 164, 226); sprite('arrow', 180, 226); sprite('button', 206, 226) }
@@ -285,7 +298,29 @@ const charge = ({ paint, t, time, hero, foot }, end) => { // the wand gathers it
   paint.sprite('fx-charge', hero + 25, foot - 106, 66 * p, 60 * p, time / 260)
   for (let i = 0; i < 5; i++) { const q = (time / 700 + i / 5) % 1; paint.alpha(p * q, () => paint.sprite('ui-sparkle', hero + 25 + Math.cos(i * 1.3) * 62 * (1 - q), foot - 106 + Math.sin(i * 1.3) * 50 * (1 - q), 9, 9)) }
 }
+// Ember rises, flaps twice, and the tornado she whips up runs across and carries the monster off its feet.
+const twister = (kind, size, extra = {}) => ({
+  toss: 34 * size, quake: kind === 'rocks' || kind === 'storm',
+  rise: t => 5 * Math.min(part(t, 0, 0.12), 1 - part(t, 0.84, 0.98)),
+  pose: (t, L) => t < 0.05 || t > 0.86 ? 'ready' : t < L - 0.04 ? (Math.floor(t / 0.075) % 2 ? 'flap' : 'lift') : t < L + 0.12 ? 'flap' : 'lift',
+  over (st) {
+    const { paint, t, L, hero, foe, foot, farFoot, time } = st; const p = part(t, 0.2, L); if (!p || t > 0.9) return
+    const fade = 1 - part(t, 0.74, 0.9); const q = p * p * (3 - 2 * p); const x = lerp(hero + 58, foe, q); const y = lerp(foot, farFoot, q) + 4; const z = size * (0.35 + 0.65 * p) * (1 + 0.15 * part(t, L, 0.9))
+    const name = `tw-${kind}${Math.floor(time / 90) % 2 ? '-b' : ''}`; const [w, h] = paint.art.size(name)
+    paint.alpha(0.4 * fade, () => paint.sprite('shade', x, y - 2, 60 * z, 11 * z))
+    paint.alpha(fade * (t > L ? 0.86 : 1), () => paint.sprite(name, x + Math.sin(time / 70) * 3, y - h * z / 2, w * z, h * z))
+    for (let i = 0; i < 6; i++) { const a = time / 130 + i * 1.05; paint.alpha(fade * 0.9, () => paint.sprite(extra.bit || 'dust', x + Math.cos(a) * (18 + i * 6) * z, y - (12 + i * 15) * z + Math.sin(a) * 4, 10, 9)) } // bits caught in the spin
+    extra.over?.(st)
+  },
+  ...(extra.behind ? { behind: extra.behind } : {})
+})
 const SHOW = {
+  flap: twister('gust', 0.62, { bit: 'petal' }),
+  gust: twister('gust', 1, { bit: 'petal' }),
+  blaze: twister('blaze', 1.06, { bit: 'ui-sparkle', behind: st => night(st, 0.3), over: st => { const { paint, t, L, foe, farFoot } = st; const z = part(t, L, L + 0.24); if (z > 0 && z < 1) paint.alpha(1 - z, () => paint.sprite('ui-boom', foe, farFoot - 40, 50 + 90 * z, 44 + 76 * z)) } }),
+  frost: twister('frost', 1.06, { bit: 'dust', over: st => fling(st, 'pw-crack', st.foe, st.farFoot - 30, 7, 120, 70, 17) }),
+  rocks: twister('rocks', 1.12, { bit: 'fx-chunk', over: st => fling(st, 'fx-chunk', st.foe, st.farFoot - 20, 10, 140, 90, 19) }),
+  storm: twister('storm', 1.12, { bit: 'ui-sparkle', behind: st => night(st, 0.75), over: st => { const { paint, t, L, foe, farFoot } = st; for (const [at, dx] of [[0, 0], [0.1, -34], [0.17, 30]]) { const z = part(t, L - 0.02 + at, L + 0.1 + at); if (z > 0 && z < 1) paint.alpha(1 - z * z, () => paint.sprite('fx-lightning', foe + dx, farFoot / 2 - 8, dx ? 90 : 132, farFoot + 26)) } } }),
   // Thimble leaps, comes down with the whole axe, and the ground cracks.
   chop: {
     quake: true, toss: 26,
@@ -383,7 +418,7 @@ function duel (frame, paint, shake, bob) {
   const kind = MONSTERS[m.kind].art; const base = skin(s, u.id); const d = TEAM[u.id]; const hit = a?.kind === 'hit'; const miss = a?.kind === 'miss'
   scene(['hillside', 'duel-2', 'duel-3', 'duel-4', 'duel-5'][b.land - 1])
   // fighters
-  const act = hit ? a.act : b.act; const show = hit ? SHOW[act] : null; const L = hit ? a.strike : 0.44 // L: when the blow lands
+  const act = hit ? a.act : b.act; const show = hit ? SHOW[act === 'strike' && u.id === 'ember' ? 'flap' : act] : null; const L = hit ? a.strike : 0.44 // L: when the blow lands
   const main = hit ? a.hits[0] : null; const popped = hit && (main.pop || main.bubble) && t > L + 0.18
   const knock = hit && t > L && t < L + 0.18 ? arc((t - L) / 0.18) : 0
   const lunge = bonk ? (t < 0.44 ? clamp((t - 0.15) / 0.29) : clamp(1 - (t - 0.5) / 0.35)) : 0
@@ -394,7 +429,7 @@ function duel (frame, paint, shake, bob) {
   show?.behind?.(stage)
   const up = show?.toss ? show.toss * arc(clamp((t - L) / 0.2)) : 0
   const mx = D.foe + 10 * knock - lunge * 118 + (bonk ? 0 : Math.sin(time / 500) * 1.5); const my = D.farFoot + lunge * 14 - arc(lunge) * 16 - up + quake
-  const hx = D.hero + dash * (miss ? 60 : 104) - (bonk && t > 0.44 && t < 0.7 ? arc((t - 0.44) / 0.26) * 14 : 0); const hy = D.foot - arc(dash) * 24 + quake
+  const hx = D.hero + dash * (miss ? 60 : 104) - (bonk && t > 0.44 && t < 0.7 ? arc((t - 0.44) / 0.26) * 14 : 0); const hy = D.foot - arc(dash) * 24 + quake - (show?.rise ? show.rise(t) : 0)
   alpha(0.45, () => { sprite('shade', D.foe + 10 * knock - lunge * 118, D.farFoot - 1 + lunge * 14, 92, 14); if (!show?.hero) sprite('shade', hx, D.foot - 1, 82 - arc(dash) * 20, 13) })
   if (popped) {
     const p = (t - L - 0.18) / (0.82 - L)
@@ -416,7 +451,7 @@ function duel (frame, paint, shake, bob) {
   else alpha(hurtNow && t < 0.68 && Math.floor(time / 45) % 2 ? 0.5 : 1, () => stand(`${base}-${pose}`, hx, hy - (cheer ? Math.abs(Math.sin(time / 120)) * 6 : 0), miss && swing ? arc((t - 0.16) / 0.44) * 0.4 : 0))
   if (far && !show && t > 0.2 && t < (miss ? 0.75 : 0.46)) {
     const p = (t - 0.2) / 0.26; const y = lerp(D.foot - 56, D.farFoot - 42, p) - arc(clamp(p)) * 16 - (miss ? p * 26 : 0)
-    sprite(shot, lerp(D.hero + 44, D.foe - 16, p), y, ...(u.id === 'linnet' ? [34, 25, -0.7] : magic ? [34, 21, 0] : [30, 27, p * 5]))
+    sprite(shot, lerp(D.hero + 44, D.foe - 16, p), y, ...(u.id === 'ember' ? [30, 40, 0] : u.id === 'linnet' ? [34, 25, -0.7] : magic ? [34, 21, 0] : [30, 27, p * 5]))
   }
   show?.over?.(stage)
   if ((hit || (bonk && a.loss)) && t >= L && t < L + 0.18) { const p = (t - L) / 0.18; const z = 26 + 42 * arc(p); sprite('impact', bonk ? hx + 14 : D.foe - 10, (bonk ? D.foot : D.farFoot) - 42 - up, z, z) }
@@ -479,7 +514,7 @@ function dots (paint, { a, op, b }) { // the sum as things to count
 function levelUp (frame, paint) {
   const { play: g } = frame; const { s, anim: a } = g; const p = a.progress; const m = member(s, a.id)
   paint.panel(82, 58, 196, 122)
-  const base = skin(s, a.id); paint.ctx.save(); paint.ctx.beginPath(); paint.ctx.rect(88, 62, 92, 112); paint.ctx.clip(); paint.stand(base + '-cheer', 132, 172 - arc((p * 2) % 1) * 8); paint.ctx.restore()
+  const base = skin(s, a.id); paint.portrait(base + '-cheer', 136, 174 - arc((p * 2) % 1) * 6, 98)
   paint.sprite('ui-xp', 202, 86, 26, 21); paint.digits(p > 0.35 ? a.to : a.from, 238, 86)
   const now = stats(m); const then = stats({ ...m, lv: a.from })
   Object.entries(STATS).forEach(([key, icon], i) => {
@@ -495,7 +530,7 @@ function spoils (frame, paint, shake, bob) { // one friend's page at a time, and
   const lv = Math.min(m.lv, old.lv + Math.floor((old.xp + so) / GROW.level)); const grew = m.lv > old.lv && p === 1
   const pop = clamp((t - TALLY.full) / 500); const calm = clamp((t - TALLY.full - 900) / 500) // the rise lands, then its number fades back
   paint.scene('victory'); paint.panel(22, 4, 316, 138)
-  paint.stand(`${skin(s, m.id)}-${grew ? 'cheer' : 'ready'}`, 82, 134 - (grew ? Math.abs(Math.sin(time / 170)) * 4 : 0))
+  paint.portrait(`${skin(s, m.id)}-${grew ? 'cheer' : 'ready'}`, 83, 134 - (grew ? Math.abs(Math.sin(time / 170)) * 4 : 0))
   if (m.id === 'rowan') paint.word(heroName(s), 84, 15, 's', 112)
   // level, and the bar filling
   sprite('ui-xp', 156, 25, 22, 18); digits(lv, 190, 25); if (canPromote(m) && p === 1) sprite('crown', 226, 24)
@@ -593,6 +628,7 @@ function saves (frame, paint, shake, bob) {
   const { play: g, time } = frame; const { s, pick: p } = g; const { sprite, panel, digits, alpha } = paint; const all = games(s)
   paint.scene('hillside')
   const on = p.row === 'name'; panel(82, 5, 196, 34, on ? 'chosen' : 'tile'); paint.word(heroName(s), 170 + (on ? shake : 0), 22); sprite('ui-quill', 262, 21 - (on ? bob : 0))
+  if (g.pairs) { const lit = p.row === 'friends'; panel(288, 3, 48, 38, lit ? 'chosen' : 'tile'); if (g.pal) { buddy(paint, g.pal.slot, 310 + (lit ? shake : 0), 22, 28); sprite('pal-' + (1 - g.pal.me), 325, 32, 14, 14) } else sprite('ui-friends', 312 + (lit ? shake : 0), 22 - (lit ? bob : 0)) }
   all.forEach((game, i) => {
     const here = i === p.at; const lit = here && p.row === 'game'; const x = 74 + i * 106 + (lit ? shake : 0); const y = 114
     panel(x - 49, y - 62, 98, 124, lit ? 'chosen' : 'tile')
@@ -634,6 +670,7 @@ const PLAIN = { ...STATS, reach: 'reach' }
 function perk (paint, m, n, x, y) { // what a promotion brings, in pictures
   const gain = m.path.length ? TEAM[m.id].second[n] : TEAM[m.id].first[n]; const [key, by] = Object.entries(gain)[0]
   const spell = SPELL[TEAM[m.id].spells.at(-1)]
+  if (TEAM[m.id].twists) { const t = SPELL[TEAM[m.id].twists[m.path.length + 1][n]]; paint.sprite(t, x - 36, y); paint.sprite('add', x - 14, y, 11, 11); if (PLAIN[key]) { paint.sprite(PLAIN[key], x + 10, y, ...small(paint, PLAIN[key], 20)); paint.sprite('add', x + 28, y, 9, 9); paint.digits(by, x + 42, y, 'm') } else { paint.sprite(spell, x + 12, y); paint.sprite(key === 'far' ? 'arrow' : 'pw-team', x + 38, y, ...small(paint, key === 'far' ? 'arrow' : 'pw-team', 20)) } return }
   if (key === 'bonus' || key === 'uses') { paint.sprite(spell, x - 38, y); paint.sprite(key === 'uses' ? 'ui-sparkle' : STATS.power, x - 8, y); paint.sprite('add', x + 16, y); paint.digits(by, x + 36, y); return }
   if (PLAIN[key]) { paint.sprite(PLAIN[key], x - 28, y); paint.sprite('add', x + 4, y); paint.digits(by, x + 28, y); return }
   const more = { soothe: 'heart', many: spell, wide: spell, all: 'pw-team', around: 'ui-boom', behind: 'impact', far: 'arrow' }[key]
@@ -674,7 +711,7 @@ function shops (frame, paint, shake, bob) {
     for (const n of [0, 1]) paint.panel(n ? 184 : 52, 34, 124, 172, shop.choice === n ? 'chosen' : 'tile')
     for (const n of [0, 1]) {
       const next = { ...m, path: [...m.path, n] }; const x = n ? 240 : 108; const on = shop.choice === n
-      paint.stand(`${m.id}-${look(next)}-${on ? 'cheer' : 'ready'}`, x, 156 - (on ? Math.abs(Math.sin(time / 170)) * 5 : 0))
+      paint.portrait(`${m.id}-${look(next)}-${on ? 'cheer' : 'ready'}`, n ? 246 : 114, 156 - (on ? Math.abs(Math.sin(time / 170)) * 5 : 0))
       perk(paint, m, n, x, 184)
     }
     paint.sprite('back', 172 + shake, 118); paint.sprite('arrow', 188 + shake, 118)
@@ -691,7 +728,7 @@ function team (frame, paint, shake, bob) { // the friends, and the travelling ba
   if (y.row === 'bag' && name) about(paint, s, name, time)
   else {
     const st = stats(m); const then = y.row === 'who' && GOODS[name].worn ? stats({ ...m, worn: name }) : y.row === 'who' && GOODS[name].grow ? stats({ ...m, berries: m.berries + 1 }) : st
-    paint.stand(skin(s, m.id) + '-ready', 84, 118); if (m.id === 'rowan') paint.word(heroName(s), 84, 15, 's', 112)
+    paint.portrait(skin(s, m.id) + '-ready', 86, 118); if (m.id === 'rowan') paint.word(heroName(s), 84, 15, 's', 112)
     sprite('ui-xp', 160, 22, 22, 18); digits(m.lv, 190, 22); paint.bar(216, 22, 72, m.lv >= GROW.top ? 1 : m.xp / GROW.level)
     for (const [key, x, at] of [['hearts', 160, 48], ['power', 252, 48], ['steps', 160, 74], ['guard', 252, 74]]) { sprite(STATS[key], x, at, ...(key === 'hearts' ? [18, 16] : small(paint, STATS[key], 20))); digits(st[key], x + 30, at); const more = then[key] - st[key]; if (more) { sprite(more > 0 ? 'add' : 'subtract', x + 50, at, 9, more > 0 ? 9 : 4); digits(Math.abs(more), x + 60, at, 'm') } }
     const spells = spellsOf(m); spells.forEach((x, i) => sprite(SPELL[x], 160 + i * 30, 102, ...small(paint, SPELL[x], 24))); if (spells.length) charges(paint, st.uses, st.uses, 164 + spells.length * 30 + 14, 102)
@@ -733,7 +770,81 @@ function prize (frame, paint) {
   paint.digits(it.coins || it.berry || it.n, 204, 98)
 }
 
+// ---- two players together. Blue is whoever gave the ticket, orange whoever joined, on both screens.
+const say = (paint, text, x, y, k = 0.6) => { const { ctx } = paint; ctx.save(); ctx.translate(x, y); ctx.scale(k, k); let at = -text.split(' ').reduce((n, w) => n + paint.span(w) + 12, -12) / 2; for (const w of text.split(' ')) { const wide = paint.span(w); paint.word(w, at + wide / 2, 0); at += wide + 12 } ctx.restore() }
+const buddy = (paint, slot, x, y, most = 34) => { const name = 'face-' + FACES[slot % FACES.length]; paint.sprite(name, x, y, ...small(paint, name, most)) }
+function choose (paint, yes, y, shake, bob, icons = ['ui-yes', 'ui-no'], xs = [128, 232]) { // yes on the left, no on the right, and the hand on one of them
+  icons.forEach((icon, i) => { const lit = yes === !i; const x = xs[i] + (lit ? shake : 0); paint.panel(x - 26, y - 24, 52, 48, lit ? 'chosen' : 'tile'); paint.sprite(icon, x, y - (lit ? bob : 0)); if (lit) paint.sprite('button', x + 24, y + 20) })
+}
+function friendsPage (frame, paint, shake, bob) {
+  const { play: g, time } = frame; const f = g.friends; const { sprite, panel, digits, alpha } = paint
+  paint.scene('hillside'); const spin = Math.sin(time / 300) * 0.35
+  if (f.view === 'list') {
+    panel(24, 8, 312, 44); sprite('ui-friends', 58, 30 - bob); say(paint, 'FRIENDS', 180, 30, 1)
+    for (let i = 0; i < f.cards.length + 2; i++) {
+      const on = i === f.at; const x = 50 + (i % 6) * 52 + (on ? shake : 0); const y = 86 + Math.floor(i / 6) * 52; const c = f.cards[i]
+      panel(x - 24, y - 24, 48, 48, on ? 'chosen' : 'tile')
+      if (!c) { sprite(i === f.cards.length ? 'ui-give' : 'ui-type', x, y - (on ? bob : 0), 40, 33); continue }
+      alpha(c.online ? 1 : 0.4, () => buddy(paint, c.slot, x, y)); if (c.online) sprite('ui-yes', x + 16, y + 16, 13, 13); if (c.invited) sprite('ui-friends', x - 14, y - 16 - bob, 22, 18)
+    }
+    sprite('button', PAGE[0], PAGE[1] - bob); return
+  }
+  if (f.view === 'give' || f.view === 'type') {
+    sprite(f.view === 'give' ? 'ui-give' : 'ui-type', 180, 46 - bob, 78, 64); panel(30, 88, 300, 76)
+    for (let i = 0; i < 6; i++) {
+      const x = 62 + i * 47; const on = f.view === 'type' && i === f.digit; panel(x - 20 + (on ? shake : 0), 100, 40, 52, on ? 'chosen' : 'tile')
+      if (f.code) digits(f.code[i], x + (on ? shake : 0), 126); else sprite('dot', x, 126, 5, 5)
+      if (on) { sprite('arrow', x, 92 - bob, null, null, -Math.PI / 2); sprite('arrow', x, 160 + bob, null, null, Math.PI / 2) }
+    }
+    if (f.view === 'give') sprite('ui-wait', 180, 196, 26, 32, spin); else sprite('button', 180, 200 - bob)
+    sprite('back', 40, 216); return
+  }
+  if (f.view === 'broken') { panel(110, 50, 140, 120); sprite('ui-offline', 180 + shake, 104, 66, 68); sprite('button', 180, 200 - bob); sprite('back', 40, 216); return }
+  panel(80, 30, 200, 116); const card = f.cards.find(c => c.id === f.id)
+  if (f.view === 'linked') { sprite('ui-friends', 180, 60 - bob); buddy(paint, g.pal.slot, 180, 108, 56); sprite('pal-' + (1 - g.pal.me), 212, 126); return choose(paint, !f.yes, 186, shake, bob, ['ui-friends', 'ui-part']) }
+  if (card) buddy(paint, card.slot, 180, 96, 64); else sprite('ui-friends', 180, 96, 60, 50)
+  if (f.view === 'asked') { sprite('ui-friends', 180, 50 - bob); return choose(paint, f.yes, 186, shake, bob) }
+  sprite('ui-wait', 180, 186, 34, 42, spin); sprite('back', 40, 216)
+}
+function offer (frame, paint, shake, bob) { // your friend has found a battle: will you join in?
+  const { play: g, time } = frame; const { sprite, panel, alpha } = paint
+  alpha(0.6, () => sprite('shade', W / 2, H / 2, W * 1.7, H * 2)); panel(34, 14, 292, 212)
+  const land = g.pal.fight?.land || g.pal.land || 1; paint.ctx.save(); paint.ctx.beginPath(); paint.ctx.rect(44, 24, 272, 88); paint.ctx.clip(); paint.place(['hillside', 'duel-2', 'duel-3', 'duel-4', 'duel-5'][land - 1], 0, -76); paint.ctx.restore()
+  sprite('ui-duo', 124, 74 - bob, 92, 72); sprite('ui-strike', 196, 66, 26, 25, Math.sin(time / 200) * 0.2)
+  monster(paint, MONSTERS[WILDS[land - 1].monsters[0][0]].art, Math.floor(time / 380) % 2 ? 'hop' : 'map', 246, 100); monster(paint, MONSTERS[WILDS[land - 1].monsters.at(-1)[0]].art, Math.floor(time / 380) % 2 ? 'map' : 'hop', 282, 104)
+  say(paint, 'JOIN THE BATTLE', 180, 126, 0.72); say(paint, 'WITH YOUR FRIEND', 180, 144, 0.72)
+  if (g.mode === 'joining') { sprite('ui-wait', 180, 188, 30, 37, Math.sin(time / 300) * 0.35); sprite('back', 60, 206) } else choose(paint, g.invite.yes, 188, shake, bob)
+}
+function duoSigns (frame, paint, shake, bob) { // whose go it is: the colour of the frame, the badge at the top, and a banner as the turn begins
+  const { play: g, time } = frame; const { sprite, panel, art, ctx } = paint; const { who, me, late, since } = g.duo; const mine = who === me; const name = 'corner-' + who
+  for (const [fx, fy] of [[1, 1], [-1, 1], [1, -1], [-1, -1]]) { ctx.save(); ctx.translate(fx < 0 ? W : 0, fy < 0 ? H : 0); ctx.scale(fx * 0.62, fy * 0.62); art.draw(ctx, name, 0, 0, { from: 'corner' }); ctx.restore() }
+  panel(155, 2, 50, 40, mine ? 'chosen' : 'tile'); sprite('pal-' + who, 171, 18, 26, 26); sprite(mine ? 'ui-mine' : 'ui-wait', 190 + (mine ? 0 : shake), 27 - (mine ? bob * 0.6 : 0), mine ? 25 : 16, mine ? 20 : 20)
+  if (late) { panel(155, 42, 50, 28); sprite('ui-mine', 169, 56, 21, 17); sprite('button', 191, 56 - bob * 0.6, 19, 19) }
+  const t = time - since; if (g.anim || t > 1500 || g.mode === 'question') return
+  const u = g.s.battle && mover(g.s.battle); if (!u) return
+  paint.alpha(Math.min(1, t / 160, (1500 - t) / 250), () => {
+    panel(76, 74, 208, 48, 'chosen'); sprite('pal-' + who, 98, 98, 24, 24); const face = 'face-' + u.id; sprite(face, 258, 98, ...small(paint, face, 36)); say(paint, mine ? 'YOUR TURN' : 'FRIEND', 176, 98, 0.72)
+  })
+}
+function goodbye (frame, paint, shake, bob) { paint.alpha(0.6, () => paint.sprite('shade', W / 2, H / 2, W * 1.7, H * 2)); paint.panel(80, 40, 200, 150); paint.sprite('ui-duo', 180, 84, 80, 62); choose(paint, !frame.play.bye.yes, 154, shake, bob, ['ui-strike', 'ui-part']) }
+function palChip (frame, paint) { // where the friend is, when they are somewhere else
+  const { play: g, time } = frame; const { sprite, panel, alpha, ctx } = paint; const pal = g.pal
+  if (!pal) { panel(296, 3, 40, 34); sprite('ui-offline', 316, 20); return }
+  const here = pal.land === g.s.land && pal.place === g.s.place; if (here && pal.on && !pal.fight) return
+  panel(270, 3, 66, 34); sprite('face-rowan', 286, 20, 24, 23); sprite('pal-' + (1 - pal.me), 294, 29, 12, 12)
+  if (!pal.on) return sprite('ui-offline', 318, 20)
+  if (pal.fight) return sprite('ui-strike', 318, 20, null, null, Math.sin(time / 200) * 0.2)
+  if (pal.land) { ctx.save(); ctx.beginPath(); ctx.rect(302, 10, 28, 20); ctx.clip(); ctx.translate(302, 10); ctx.scale(0.16, 0.16); paint.place((pal.place === 'town' ? 'town-' : 'world-') + pal.land, -80, -60); ctx.restore() } else alpha(0.6, () => sprite('ui-wait', 316, 20))
+}
 export function draw (ctx, frame) {
+  scenery(ctx, frame); const g = frame.play; if (frame.screen === 'title' || !g || g.overview) return
+  const signs = g.duo && g.s.battle; const page = ['invite', 'joining'].includes(g.mode); if (!signs && !page && !g.bye) return
+  const paint = painter(ctx, frame.art); const bob = Math.round(1.6 + Math.sin(frame.time / 165) * 1.6); const gone = frame.time - g.nope; const shake = g.nope !== null && gone < 180 ? Math.round(Math.sin(gone / 18) * 3) : 0
+  if (page) return offer(frame, paint, shake, bob)
+  if (signs) duoSigns(frame, paint, shake, bob)
+  if (g.bye) goodbye(frame, paint, shake, bob)
+}
+function scenery (ctx, frame) {
   const paint = painter(ctx, frame.art); const g = frame.play; const bob = Math.round(1.6 + Math.sin(frame.time / 165) * 1.6)
   if (frame.screen === 'title') {
     const n = frame.save?.crossing
@@ -748,6 +859,7 @@ export function draw (ctx, frame) {
   if (a) return ['hit', 'miss', 'bonk', 'smile'].includes(a.kind) ? duel(frame, paint, 0, bob) : board(frame, paint, 0, bob)
   if (g.mode === 'name') return naming(frame, paint, shake)
   if (g.mode === 'level') return levels(frame, paint, shake, bob)
+  if (g.mode === 'friends') return friendsPage(frame, paint, shake, bob)
   if (g.mode === 'saves') return saves(frame, paint, shake, bob)
   if (g.mode === 'spoils') return spoils(frame, paint, shake, bob)
   if (g.mode === 'story') return story(frame, paint, shake, bob)

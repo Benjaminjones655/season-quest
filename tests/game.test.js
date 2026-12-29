@@ -67,19 +67,19 @@ test('each land has one thing in the way, and the monsters hiding what opens it 
     assert.ok(solid(s, g[0])); assert.ok(!solid({ ...s, opened: [land] }, g[0])); if (land < 5) assert.ok(boatAt(f) !== undefined)
   }
 })
-test('small and heavy friends go least far, the elf furthest', () => {
+test('the phoenix goes furthest, then the elf, and nobody is left behind', () => {
   const steps = Object.fromEntries(Object.keys(TEAM).map(id => [id, stats({ id, lv: 1, xp: 0, path: [], weapon: 0, worn: null, berries: 0 }).steps]))
-  assert.equal(Math.min(...Object.values(steps)), steps.thimble); assert.equal(steps.moss, steps.thimble); assert.ok(Object.entries(steps).every(([id, n]) => id === 'linnet' || n < steps.linnet)); assert.ok(new Set(Object.values(steps)).size >= 4)
+  assert.ok(Object.values(steps).every(n => n >= 3)); assert.ok(Object.entries(steps).every(([id, n]) => id === 'ember' || n < steps.ember)); assert.ok(Object.entries(steps).every(([id, n]) => ['ember', 'linnet'].includes(id) || n < steps.linnet))
   assert.ok(Math.max(...Object.values(MONSTERS).map(m => m.steps)) <= 4)
 })
 test('a special runs out, and is back in the next battle; Posy has three spells to choose from as she learns', () => {
   const s = at(4); const b = s.battle; const u = goTo(s, 'thimble'); const f = fieldOf(b); b.foes.forEach((m, i) => { m.hp = i ? 0 : 99; m.max = 99; m.bubbles = 0 }); b.foes[0].at = u.at + 1; assert.ok(f)
-  assert.equal(usesLeft(s, u), 1); b.act = 'chop'; b.target = 0; land(s, 1); assert.equal(usesLeft(s, u), 0); land(s, 1); assert.equal(usesLeft(s, u), 0)
-  startBattle(s, 4, rng(1)); assert.equal(usesLeft(s, goTo(s, 'thimble')), 1)
+  assert.equal(usesLeft(s, u), 2); b.act = 'chop'; b.target = 0; land(s, 1); assert.equal(usesLeft(s, u), 1); land(s, 1); assert.equal(usesLeft(s, u), 0); land(s, 1); assert.equal(usesLeft(s, u), 0)
+  startBattle(s, 4, rng(1)); assert.equal(usesLeft(s, goTo(s, 'thimble')), 2)
   const posy = more => ({ id: 'posy', lv: 1, xp: 0, path: [], weapon: 0, worn: null, berries: 0, ...more })
   assert.deepEqual(spellsOf(posy()), ['dart', 'starburst']); assert.deepEqual(spellsOf(posy({ lv: 10 })), ['dart', 'starburst', 'comet'])
   const uses = [posy(), posy({ lv: 10 }), posy({ path: [0] }), posy({ path: [1] }), posy({ path: [1, 0] })].map(m => stats(m).uses); assert.equal(uses[0], 3); assert.ok(uses.every((n, i) => !i || n > uses[i - 1]), String(uses))
-  for (const id of ['thimble', 'bristle']) assert.equal(stats({ ...posy(), id }).uses, 1)
+  assert.equal(stats({ ...posy(), id: 'bristle' }).uses, 1)
 })
 test('defense takes hearts off every bonk, and a bonk never does nothing', () => {
   const s = at(8); const b = s.battle; const u = goTo(s, 'moss'); b.units.forEach(v => { if (v !== u) v.hp = 0 }); b.foes.forEach((m, i) => { m.hp = i ? 0 : 9; m.awake = true }); const spot = [1, -1].map(d => u.at + d).find(p => isFinite(cost(fieldOf(b), p, {}))); b.foes[0].at = spot; b.turn = -1; b.order = [['m', 0], ['f', b.units.indexOf(u)]]
@@ -89,13 +89,48 @@ test('lit squares match the step costs for every friend on every battlefield', (
   for (const c of CONTENT) {
     const s = at(c.n)
     for (const u of s.battle.units) {
-      goTo(s, u.id); const st = stats(member(s, u.id)); const f = fieldOf(s.battle); const no = wall(s.battle, 'f')
+      goTo(s, u.id); const st = stats(member(s, u.id)); const f = fieldOf(s.battle); const no = wall(s.battle, 'f', st)
       const best = new Map([[u.at, 0]]) // settle by brute force
       for (let k = 0; k < st.steps; k++) for (const [p, d] of [...best]) for (let q = 0; q < f.w * f.h; q++) if (distance(f, p, q) === 1 && !no.has(q)) { const e = d + cost(f, q, st); if (e <= st.steps && e < (best.get(q) ?? 99)) best.set(q, e) }
-      const free = [...best.keys()].filter(p => p === u.at || f.rows[Math.floor(p / f.w)][p % f.w] !== 'x').filter(p => p === u.at || !s.battle.units.some(v => v.at === p)).sort((a, b) => a - b)
+      const free = [...best.keys()].filter(p => p === u.at || st.soar || f.rows[Math.floor(p / f.w)][p % f.w] !== 'x').filter(p => p === u.at || !s.battle.units.some(v => v.at === p)).sort((a, b) => a - b)
       assert.deepEqual([...lights(s).lit].sort((a, b) => a - b), free, `${u.id} in ${c.id}`)
     }
   }
+})
+test('the phoenix flies over everything, may hover anywhere, and is still there after switching off', () => {
+  const m = { id: 'ember', lv: 1, xp: 0, path: [], weapon: 0, worn: null, berries: 0 }; const seen = new Set()
+  for (const c of CONTENT.filter(c => c.n >= 5)) {
+    const s = at(c.n); const b = s.battle; const u = goTo(s, 'ember'); const f = fieldOf(b); const st = stats(m)
+    b.foes.forEach(v => { v.awake = true })
+    for (let p = 0; p < f.w * f.h; p++) {
+      assert.equal(cost(f, p, st), 1); if ([...b.units, ...living(b)].some(v => v.at === p)) continue
+      const kind = b.rocks[p] ? 'o' : f.rows[Math.floor(p / f.w)][p % f.w]; if (seen.has(kind)) continue; seen.add(kind)
+      u.at = b.from = b.cursor = p; b.phase = 'walk'; const back = repair(JSON.parse(JSON.stringify(s))); assert.equal(back.battle.units.find(v => v.id === 'ember').at, p, `hovering over ${kind} in battle ${c.n}`)
+      assert.ok(lights(s).lit.length > 1)
+    }
+  }
+  for (const kind of '#~x') assert.ok(seen.has(kind), kind)
+})
+test('each promotion gives the phoenix a stronger tornado', () => {
+  const m = path => ({ id: 'ember', lv: 1, xp: 0, path, weapon: 0, worn: null, berries: 0 })
+  assert.deepEqual([[], [0], [1], [0, 0], [0, 1], [1, 0], [1, 1]].map(p => spellsOf(m(p))), [['gust', 'rekindle'], ['blaze', 'rekindle'], ['frost', 'rekindle'], ['rocks', 'blaze', 'rekindle'], ['storm', 'blaze', 'rekindle'], ['rocks', 'frost', 'rekindle'], ['storm', 'frost', 'rekindle']])
+  for (const t of ['gust', 'blaze', 'frost', 'rocks', 'storm']) for (const k of ['tw-' + t, `tw-${t}-b`, 'ui-' + t]) assert.ok(SHEET.sprites[k], k)
+  const s = at(8); const b = s.battle; const f = fieldOf(b); const u = goTo(s, 'ember'); const foe = b.foes[0]; b.foes.forEach((v, i) => { v.hp = i < 3 ? 99 : 0; v.max = 99 }); const mid = cell(f, 4, 4)
+  foe.at = mid; b.foes[1].at = mid + 1; b.foes[2].at = mid + f.w * 2; u.at = mid - 2; b.target = 0
+  const hits = act => { b.act = act; return land(s, 1)[0].hits.length }
+  assert.deepEqual(['gust', 'frost', 'blaze', 'rocks', 'storm'].map(hits), [1, 1, 2, 2, 3])
+})
+test('Thimble leaps to a monster up to three squares away, and slow friends start in front', () => {
+  const s = at(7); const b = s.battle; const u = goTo(s, 'thimble'); const f = fieldOf(b); const mid = cell(f, 4, 4); b.foes.forEach((v, i) => { v.hp = i ? 0 : 99; v.max = 99 })
+  b.units.forEach((v, i) => { if (v !== u) v.at = i }); let row = 0; const open = p => isFinite(cost(f, p, {})) && !f.snags.includes(p) && !b.rocks[p]
+  let here = -1; for (row = 1; row < f.h && here < 0; row++) for (let x = 0; x + 3 < f.w; x++) if ([0, 1, 2, 3].every(i => open(cell(f, x + i, row)))) { here = cell(f, x, row); break }
+  assert.ok(here >= 0 && mid); u.at = here; b.foes[0].at = here + 3; assert.deepEqual(spellTargets(s, u, 'chop'), [0]); b.act = 'chop'; b.target = 0; land(s, 1); assert.equal(distance(f, u.at, here + 3), 1)
+  for (const c of CONTENT.filter(c => c.n >= 3)) { const t = at(c.n); const g = fieldOf(t.battle); const gap = v => Math.min(...t.battle.foes.map(m => distance(g, m.at, v.at))); const who = id => gap(t.battle.units.find(v => v.id === id)); if (c.n >= 6) assert.ok(who('thimble') <= who('linnet'), `battle ${c.n}`) }
+})
+test('from the third land on, most monsters take more than one ordinary hit', () => {
+  for (const c of CONTENT.filter(c => c.n >= 6)) { let one = 0; let all = 0
+    for (let seed = 1; seed < 15; seed++) { const s = at(c.n, seed); const b = s.battle; const mid = b.units.map(u => star(s, u)).sort((x, y) => x - y)[b.units.length >> 1]; for (const m of b.foes) { all++; const hit = m.times && m.split ? (mid * m.times) / m.split : (mid + (m.plus || 0)) * (m.times || 1) - (m.minus || 0); if (hit >= m.max) one++ } }
+    assert.ok(one / all < 0.5, `battle ${c.n}: ${one} of ${all}`) }
 })
 test('medium and hard: every sum works out, fits its level, and survives being switched off', () => {
   const most = [null, [40, 40, 120, 90, 110], [140, 160, 999, 180, 200]]
