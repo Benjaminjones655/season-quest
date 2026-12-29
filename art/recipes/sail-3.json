@@ -1,0 +1,12 @@
+{
+ "band": [
+  256,
+  512
+ ],
+ "refs": [
+  "art/src/sail-3-block.png",
+  "art/src/isle.png"
+ ],
+ "prompt": "16-bit Sega Genesis fantasy adventure pixel art, rounded friendly characters, dark colored outlines, two or three shades per color, bright storybook colors, clear shapes. No text, nothing scary. The FIRST picture is the exact layout: a wide panorama between two solid black bars. Keep both black bars exactly where they are, pure flat black, and paint only the band between them, edge to edge. Use the second picture only for pixel style. A very wide sea voyage panorama for a storybook adventure, seen from the side. At the far left end: an autumn coast of red and orange maple woods. At the far right end: a snowy winter coast with white firs and ice cliffs. Between them a wide open sparkling sea with soft waves filling the lower half of the band, completely empty: no boats, no characters. The sky changes smoothly from left to right: an orange sunset turning into a violet starry night with gentle northern lights. No text.",
+ "model": "OpenAI gpt-image (built-in ImageGen)"
+}

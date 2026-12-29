@@ -1,4 +1,4 @@
-import { heading } from '../src/journey.js'
+import { heading, canOpen } from '../src/save.js'
 import { nextGear, canPromote } from '../src/battle.js'
 
 // Plays the story: follows the road, takes whatever the menus offer first, and answers correctly.
@@ -17,7 +17,9 @@ export function next (state) {
     const can = m => nextGear(g.s, m)?.price <= g.s.coins
     return can(g.s.team[g.shop.index]) ? 'a' : g.s.team.some(can) ? 'right' : 'b'
   }
-  if (['goods', 'team', 'bag', 'spell'].includes(g.mode)) return 'b'
+  if (g.mode === 'spoils') return 'b'
+  if (g.mode === 'team') return canOpen(g.s) ? 'a' : 'b'
+  if (['goods', 'bag'].includes(g.mode)) return 'b'
   if (g.mode === 'question') {
     const { tiles, index } = g.s.battle.q
     const wanted = tiles.indexOf(g.secret.value)

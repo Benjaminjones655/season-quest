@@ -1,0 +1,41 @@
+{
+ "cols": 5,
+ "rows": 4,
+ "names": [
+  "-",
+  "-",
+  "-",
+  "-",
+  "-",
+  "-",
+  "-",
+  "-",
+  "-",
+  "-",
+  "-",
+  "-",
+  "-",
+  "-",
+  "-",
+  "-",
+  "-",
+  "m-guard",
+  "m-steps",
+  "-"
+ ],
+ "height": {
+  "m-steps": 12,
+  "m-guard": 13
+ },
+ "flat": [],
+ "colors": 14,
+ "tol": 92,
+ "specks": 2,
+ "pocket": 24,
+ "sheet": "quest.png",
+ "refs": [
+  "art/src/things.png"
+ ],
+ "prompt": "16-bit Sega Genesis fantasy adventure pixel art, rounded friendly characters, dark colored outlines, two or three shades per color, bright storybook colors, clear shapes. No text, nothing scary. Use the reference only for pixel style, outline and palette. A clean sprite sheet on a perfectly uniform pure bright magenta #FF00FF background with no ground shadows, no grid lines, no scene and no labels. Exactly 5 columns by 4 rows of equal cells, 20 separate sprites, landscape 3:2. Every sprite is centred in its own cell, fills at most 75 percent of it, never touches or crosses into a neighbour, and its whole silhouette is visible. Chunky crisp pixels. Twenty bold clear game objects. No purple, pink or magenta anywhere. Row 1, five items: a big golden key with a flower-shaped handle; a mighty sledge hammer with a glowing blue steel head and wooden handle; a neat bundle of wooden planks tied with rope; a glowing golden lantern with a warm flame; a big shiny brass cog wheel. Row 2, five things that block a path, each seen from the front, chunky and as wide as it is tall: a closed wooden garden gate between two stone posts with a big golden padlock; one enormous round grey boulder with a faint crack; a broken wooden footbridge running left to right with its middle planks missing, seen from above at a slight angle; a tall wall of thick pale blue ice; a closed round-topped brass clockwork door between two dark stone posts with an empty cog-shaped hole in the middle. Row 3, the same five things opened, same size and view: the same gate standing wide open between its posts; a low flat scatter of small grey rubble; the same footbridge whole and mended; a flat shallow pale blue puddle of melted ice; the same clockwork door standing wide open between its posts, a cog fixed on it. Row 4, five icons: a small golden star with a speed trail; a blue and gold comet; a sturdy blue shield with a gold rim; a pair of brown walking boots seen from the side; a wooden signpost with a white anchor.",
+ "model": "OpenAI gpt-image (built-in ImageGen)"
+}

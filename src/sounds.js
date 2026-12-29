@@ -1,4 +1,4 @@
-import { CLIPS } from './lines.js'
+import { CLIPS } from './content.js'
 
 export const SCALE = { root: 'C', mode: 'pentatonic' }
 export const SOUNDS = {
@@ -12,6 +12,11 @@ export const SOUNDS = {
   heal: { layers: [{ instrument: 'kalimba', notes: [1, 3, 5], gap: 0.09 }, { instrument: 'glock', notes: [6], delay: 0.28, gain: 0.4 }] },
   rustle: { layers: [{ instrument: 'shaker', notes: [1, 2, 1], gap: 0.07 }, { instrument: 'marimba', notes: [1, 3], delay: 0.18 }] },
   wind: { instrument: 'shaker', notes: [1, 2, 3, 2, 1], gap: 0.13, gain: 0.7 },
+  charge: { instrument: 'glock', notes: [1, 2, 3, 4, 5], gap: 0.08, gain: 0.35 },
+  zip: { layers: [{ instrument: 'shaker', notes: [3], gain: 0.5 }, { instrument: 'kalimba', notes: [6, 4], gap: 0.04, gain: 0.45 }] },
+  leap: { instrument: 'xylophone', notes: [1, 2, 4], gap: 0.06, gain: 0.5 },
+  rumble: { instrument: 'marimba', notes: [1, 2, 1, 2, 1], octave: 3, gap: 0.08, gain: 0.5 },
+  quake: { layers: [{ instrument: 'marimba', notes: [3, 1], octave: 3, gap: 0.06 }, { instrument: 'block', notes: [1], gain: 0.6 }, { instrument: 'shaker', notes: [1, 2], gap: 0.09, gain: 0.7 }] },
   level: { layers: [{ instrument: 'marimba', notes: [1, 3, 4, 6] }, { instrument: 'glock', notes: [1, 3], delay: 0.32, gain: 0.6 }] },
 }
 const song = (file, gain = 0.5) => ({ file, loop: true, gain })

@@ -59,6 +59,13 @@ Two pages, the brook battle and Thimble joining, have pictures and music but no 
 | end3 | And everyone sailed home, just in time for spring. The end! |
 | promote | Choose a new costume! Which one do you like? |
 | treasure | Oh my! You found some treasure! |
-| onward | On to the next land! |
+| sail1 | The spring sprite blew a warm wind into the sail, and away we went, across the sea to the sunny summer land! |
+| sail2 | With spring and summer flying beside us, we sailed on, to where the leaves turn red and gold. |
+| sail3 | The nights grew long and the stars came out. Ahead lay the land of winter, all in white. |
+| sail4 | All four Season Sprites are free! Now there is only one place left to go: the tower of Morwick! |
+| need | The way is blocked! One of the monsters is hiding just the thing we need. |
+| rock | Bonk! Even Thimble's great axe bounced right off! We need something stronger. |
 | wizard | That is when I came knocking. I am Alder, the oldest wizard of all. |
 | ask | Brave friends, I said, will you help me save the Season Sprites? |
+
+`sail1`, `need` and `rock` were made later than the rest and the storyteller's voice sounds a little different in them.

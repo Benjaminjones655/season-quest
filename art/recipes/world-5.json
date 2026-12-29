@@ -1,7 +1,7 @@
 {
  "map": [
-  30,
-  20,
+  48,
+  32,
   0,
   0
  ],
@@ -9,6 +9,6 @@
   "art/src/world-5-block.png",
   "art/style/mocks/map-a.png"
  ],
- "prompt": "16-bit Sega Genesis fantasy adventure pixel art, rounded friendly characters, dark colored outlines, two or three shades per color, bright storybook colors, clear shapes. No text, nothing scary. The FIRST picture is the exact layout: copy its shapes, edges and boxes in exactly the same places and sizes, edge to edge, landscape 3:2, but give every patch a natural hand-painted shoreline or border instead of a flat edge. Use the second picture only for pixel style. A travel map for a 16-bit role-playing adventure seen from high above at a slight angle, in a crooked wizard tower of plum stone where all four seasons are mixed up. All flat #a99bc0 areas are winding open clearings of smooth pale lilac stone floor tiles with faint seams, with natural soft edges, and the #d9cdea line is a pale glowing stone track running along them: keep them exactly as wide, open, plain, empty and easy to see. Everything in #43285c is dark plum castle walls with brass cogs, coloured windows and ivy of all four seasons, thick and impossible to walk through. Bright blue areas are glowing deep blue moat water. The red box is a tiny camp of three bright striped tents with a brass cog flag, filling the box. No characters, no other buildings, no signs, no grid lines, no text.",
+ "prompt": "16-bit Sega Genesis fantasy adventure pixel art, rounded friendly characters, dark colored outlines, two or three shades per color, bright storybook colors, clear shapes. No text, nothing scary. The FIRST picture is the exact layout: copy its shapes, edges and boxes in exactly the same places and sizes, edge to edge, landscape 3:2, but give every patch a natural hand-painted shoreline or border instead of a flat edge. Use the second picture only for pixel style. A travel map for a 16-bit role-playing adventure seen from high above at a slight angle, in a crooked wizard tower of plum stone where all four seasons are mixed up. All flat #a99bc0 areas are winding open clearings of smooth pale lilac stone floor tiles with faint seams, with natural soft edges and a few tiny scattered details such as flowers, pebbles or tufts, and the #d9cdea line is a pale glowing stone track running along them: keep them exactly as wide, open, plain, empty and easy to see. Everything in #43285c is dark plum castle walls with brass cogs, coloured windows and ivy of all four seasons, thick and impossible to walk through. Bright blue areas are glowing deep blue moat water. The red box is a tiny camp of three bright striped tents with a brass cog flag, filling the box. No characters, no other buildings, no signs, no grid lines, no text.",
  "model": "OpenAI gpt-image (built-in ImageGen)"
 }

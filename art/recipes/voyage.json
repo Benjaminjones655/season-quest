@@ -1,0 +1,32 @@
+{
+ "cols": 3,
+ "rows": 2,
+ "names": [
+  "ship",
+  "ship-moored",
+  "sprite-1",
+  "sprite-2",
+  "sprite-3",
+  "sprite-4"
+ ],
+ "height": {
+  "ship": 104,
+  "ship-moored": 44,
+  "sprite-1": 38,
+  "sprite-2": 38,
+  "sprite-3": 38,
+  "sprite-4": 38
+ },
+ "flat": [],
+ "colors": 36,
+ "tol": 48,
+ "specks": 2,
+ "pocket": 24,
+ "sheet": "voyage.png",
+ "refs": [
+  "art/src/title.png",
+  "art/src/dance.png"
+ ],
+ "prompt": "16-bit Sega Genesis fantasy adventure pixel art, rounded friendly characters, dark colored outlines, two or three shades per color, bright storybook colors, clear shapes. No text, nothing scary. Use the reference only for pixel style, outline and palette. A clean sprite sheet on a perfectly uniform pure bright magenta #FF00FF background with no ground shadows, no grid lines, no scene and no labels. Exactly 3 columns by 2 rows of equal cells, 6 separate sprites, landscape 3:2. Every sprite is centred in its own cell, fills at most 75 percent of it, never touches or crosses into a neighbour, and its whole silhouette is visible. Chunky crisp pixels. Use the references for the characters. Six sprites. In reading order: a cheerful little wooden sailing boat seen from the side sailing to the RIGHT, one big cream sail with a painted golden star, carrying the copper-haired boy Rowan in green tunic and blue cape at the front pointing ahead and the small girl mage Posy with dark curls, round glasses and purple hat behind him; the same little sailing boat empty, moored, sail rolled up, smaller; then the four small season sprites, happy little flying children each flying to the RIGHT with arms out and a sparkling trail behind: spring made of green leaves and pink blossom; summer made of golden sunlight; fall made of orange and red leaves; winter made of pale blue snow.",
+ "model": "OpenAI gpt-image (built-in ImageGen)"
+}

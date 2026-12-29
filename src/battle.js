@@ -1,7 +1,7 @@
 // A battle is plain data inside the save. These functions change it and return what happened, in order, for the view to show.
-import { CONTENT, TEAM, MONSTERS, HELP, USUAL, GROW, COINS, GOODS, GEAR } from './content.js'
-import { FIELDS, WILDS } from './maps.js'
-import { field, cell, col, row, distance, flood, trace, beside, cost, ground } from './field.js'
+import { CONTENT, TEAM, MONSTERS, HELP, USUAL, GROW, COINS, GOODS, GEAR, LEVELS } from './content.js'
+import { FIELDS, WILDS } from './art.js'
+import { field, cell, col, row, distance, flood, trace, beside, cost, ground } from './layout.js'
 
 const fields = new Map()
 export function fieldOf (b) {
@@ -11,33 +11,37 @@ export function fieldOf (b) {
 }
 export const look = m => m.path.length === 0 ? 0 : m.path.length === 1 ? 1 + m.path[0] : 3 + m.path[1]
 export function stats (m) {
-  const d = TEAM[m.id]; const out = { power: d.power + m.weapon, hearts: d.hearts + m.berries, steps: d.steps, reach: d.reach, guard: 0, bonus: 0, many: 1, fly: d.fly, own: d.own }
+  const d = TEAM[m.id]; const out = { power: d.power + m.weapon, hearts: d.hearts + m.berries, steps: d.steps, reach: d.reach, guard: d.guard, uses: d.uses, bonus: 0, many: 1, fly: d.fly, own: d.own }
   for (let t = 0; t <= m.path.length; t++) {
     const lv = t < m.path.length ? GROW.top : m.lv
-    out.power += GROW.power.filter(n => lv >= n).length; out.hearts += GROW.hearts.filter(n => lv >= n).length
+    out.power += GROW.power.filter(n => lv >= n).length; out.hearts += GROW.hearts.filter(n => lv >= n).length; out.guard += GROW.guard.filter(n => lv >= n).length
   }
   const extra = m.path.length ? d.first[m.path[0]] : {}
-  for (const k of ['power', 'hearts', 'steps', 'reach']) out[k] += extra[k] || 0
+  for (const k of ['power', 'hearts', 'steps', 'reach', 'uses']) out[k] += extra[k] || 0
+  out.uses += Math.floor(d.more * m.path.length) + (d.learns && knows(m) ? 1 : 0)
   if (m.path.length > 1) Object.assign(out, { ...out, ...d.second[m.path[1]] })
-  out.steps += GOODS[m.worn]?.steps || 0; out.guard = GOODS[m.worn]?.guard || 0
+  out.steps += GOODS[m.worn]?.steps || 0; out.guard += GOODS[m.worn]?.guard || 0
   out.hearts = Math.min(GROW.cap, out.hearts)
   return out
 }
+const knows = m => m.path.length > 0 || m.lv >= 10 // the last spell, for a friend who learns one
 export const member = (s, id) => s.team.find(m => m.id === id)
-export const spellsOf = (s, m) => (s.battle.n && s.battle.n < 4) || (!s.battle.n && s.land === 1) ? []
-  : m.id === 'rowan' ? TEAM.rowan.spells.slice(1, 1 + m.path.length) : TEAM[m.id].spells
+export const spellsOf = m => m.id === 'rowan' ? TEAM.rowan.spells.slice(1, 1 + m.path.length) : TEAM[m.id].spells.filter(x => x !== TEAM[m.id].learns || knows(m))
+export const usesLeft = (s, u) => Math.max(0, stats(member(s, u.id)).uses - u.used)
 export const living = b => b.foes.filter(f => f.hp > 0)
 export const awake = b => b.units.filter(u => u.hp > 0)
 export const nextGear = (s, m) => m.weapon < Math.min(4, s.land) ? { tier: m.weapon + 1, price: GEAR.price[m.weapon] } : null
 export const canPromote = m => m.lv >= GROW.top && m.path.length < 2
 export const mover = b => { const t = b.order[b.turn]; return t && t[0] === 'f' ? b.units[t[1]] : null }
-export const star = (s, u, bonus = 0) => stats(member(s, u.id)).power + HELP[s.land - 1] + bonus + (u.candy ? GOODS.candy.power : 0)
+const PLAIN = { k: 1, roll: 1, foes: MONSTERS }
+export const numbers = s => LEVELS[s.level]?.[(s.battle?.land ?? s.land) - 1] || PLAIN // how big the sums are here, at the level this game is played at
+export const star = (s, u, bonus = 0) => (stats(member(s, u.id)).power + HELP[s.land - 1] + bonus + (u.candy ? GOODS.candy.power : 0)) * numbers(s).k
 const between = ([a, b], random) => a + Math.floor(random() * (b - a + 1))
 
-export function startBattle (s, n, random) {
+export function startBattle (s, n, random, prize = 0) { // prize: the land whose quest item these monsters carry
   const land = n ? CONTENT[n - 1].land : s.land
   const plan = n ? FIELDS[n] : WILDS[land - 1]
-  const b = { n, land, units: [], foes: [], order: [], turn: -1, round: 0, quiet: 0, rocks: {}, tired: false, phase: 'walk', cursor: 0, from: 0, moved: false, pick: 0, picked: false, target: null, act: null, q: null, coins: 0, start: s.team.map(m => ({ id: m.id, lv: m.lv, xp: m.xp })) } // start: to show at the end what the battle taught
+  const b = { n, land, units: [], foes: [], order: [], turn: -1, round: 0, quiet: 0, rocks: {}, tired: false, phase: 'walk', cursor: 0, from: 0, moved: false, pick: 0, picked: false, target: null, act: null, q: null, coins: 0, prize, start: s.team.map(m => ({ id: m.id, lv: m.lv, xp: m.xp })) } // start: to show at the end what the battle taught
   s.battle = b
   const f = fieldOf(b)
   let who = s.team
@@ -45,17 +49,18 @@ export function startBattle (s, n, random) {
     const rest = s.team.slice(1); const from = rest.length ? s.wilds % rest.length : 0
     who = [s.team[0], ...[...rest.slice(from), ...rest.slice(0, from)].slice(0, 3)]
   }
-  b.units = who.map((m, i) => { const h = stats(m).hearts; return { id: m.id, at: cell(f, ...plan.friends[i]), hp: h, max: h, cool: 0, shell: false, candy: false } })
+  b.units = who.map((m, i) => { const h = stats(m).hearts + (GOODS[m.treat]?.meal || 0); return { id: m.id, at: cell(f, ...plan.friends[i]), hp: h, max: h, used: 0, shell: false, candy: m.treat === 'candy' } })
+  for (const m of who) m.treat = null // eaten on the road, good for one battle
   const kinds = n ? plan.monsters : plan.squares.map(p => { const [kind, hits] = plan.monsters[Math.floor(random() * plan.monsters.length)]; return [...p, kind, hits] })
-  const weakest = Math.min(...b.units.map(u => star(s, u)))
+  const rule = numbers(s); const weakest = Math.min(...b.units.map(u => star(s, u)))
   b.foes = kinds.map(([x, y, kind, hits], id) => {
-    const k = MONSTERS[kind]
-    const plus = k.plus ? between(k.plus, random) : 0; const times = k.times ? between(k.times, random) : 0
+    const k = rule.foes[kind]
+    const plus = k.plus ? between(k.plus, random) : 0; const times = k.times ? between(k.times, random) : 0; const split = k.split ? between(k.split, random) : 0
     let minus = k.minus ? between(k.minus, random) : 0
     minus = Math.min(minus, weakest * (times || 1) - 1) // the weakest friend always lands at least one
-    const usual = n && n < 3 ? 3 : USUAL[land - 1]
-    const max = Math.max(1, Math.round(hits * ((usual + plus) * (times || 1) - minus)))
-    return { id, kind, at: cell(f, x, y), hp: max, max, plus, minus, times, awake: false, bubbles: k.bubbles || 0 }
+    const usual = (n && n < 3 ? 3 : USUAL[land - 1]) * rule.k + (rule.roll - 1) / 2
+    const max = Math.max(1, Math.round(hits * ((usual + plus) * (times || 1) - minus) / (split || 1)))
+    return { id, kind, at: cell(f, x, y), hp: max, max, plus, minus, times, ...(split ? { split } : {}), awake: false, bubbles: MONSTERS[kind].bubbles || 0 }
   })
   f.rows.forEach((r, y) => [...r].forEach((c, x) => { if (c === 'o') b.rocks[cell(f, x, y)] = 2 }))
   wake(b); nextTurn(s)
@@ -131,7 +136,7 @@ export function nextTurn (s) {
     if (side === 'f') {
       const u = b.units[i]
       if (u.hp <= 0) continue
-      u.cool = Math.max(0, u.cool - 1); if (u.id === 'moss') for (const v of b.units) v.shell = false
+      if (u.id === 'moss') for (const v of b.units) v.shell = false
       Object.assign(b, { phase: 'walk', from: u.at, cursor: u.at, moved: false, target: null, act: null, q: null, pick: 0, picked: false })
       return shown
     }
@@ -166,14 +171,14 @@ function blow (b, way) {
     const x = col(f, u.at) + way; if (x < 0 || x >= f.w) continue
     const p = cell(f, x, row(f, u.at))
     if (ground(f, p) === '#' || ground(f, p) === '~' || b.rocks[p] || all.some(v => v !== u && v.at === p)) continue
-    moves.push({ side: 'max' in u && 'cool' in u ? 'f' : 'm', id: u.id, from: u.at, to: p }); u.at = p
+    moves.push({ side: 'used' in u ? 'f' : 'm', id: u.id, from: u.at, to: p }); u.at = p
   }
   return { kind: 'wind', way, moves, duration: 900 }
 }
 
 // ---- what a friend can do from where they stand
-export const RANGE = { bolt: 3, starburst: 0, chop: 1, dig: 6, rekindle: 3, arrows: 0, boom: 0, heal: 2, shell: 0 }
-export const ASKS = ['bolt', 'starburst', 'chop', 'dig', 'arrows', 'boom'] // powers that ask a question
+export const RANGE = { bolt: 3, dart: 3, starburst: 2, comet: 3, chop: 1, dig: 6, rekindle: 3, arrows: 0, boom: 0, heal: 2, shell: 0 }
+export const ASKS = ['bolt', 'dart', 'starburst', 'comet', 'chop', 'dig', 'arrows', 'boom'] // powers that ask a question
 export const spellReach = (spell, st) => st.far || RANGE[spell] || st.reach
 // Every square an attack, a special or an item can reach from where a friend stands, for lighting up.
 export function rangeOf (s, u, act) {
@@ -200,6 +205,13 @@ export function strikeTargets (s, u) {
   const b = s.battle; const foes = foesNear(b, u.at, stats(member(s, u.id)).reach).map(m => m.id)
   return foes.length ? foes : rocksNear(b, u.at).map(p => 'rock' + p)
 }
+// Can this friend hit somebody from here, by hand or with a special they still have?
+export const magicTargets = (s, u) => usesLeft(s, u) ? spellsOf(member(s, u.id)).filter(x => ASKS.includes(x)).flatMap(x => spellTargets(s, u, x)) : []
+export const canHit = (s, u) => strikeTargets(s, u).length > 0 || magicTargets(s, u).length > 0
+export function aiming (s, u) { // stats, with the reach of the longest attack they have left
+  const st = stats(member(s, u.id)); const far = usesLeft(s, u) ? spellsOf(member(s, u.id)).filter(x => ASKS.includes(x) && x !== 'dig').map(x => spellReach(x, st)) : []
+  return { ...st, reach: Math.max(st.reach, ...far) }
+}
 export const goodUsable = (b, name) => name === 'bell' ? b.units.some(u => u.hp <= 0) : name === 'candy' ? !mover(b).candy && foesNear(b, mover(b).at, 99).length > 0 : goodTargets(b, name).length > 0
 export function goodTargets (b, name) {
   const u = mover(b); const f = fieldOf(b)
@@ -209,10 +221,12 @@ export function goodTargets (b, name) {
 }
 
 // ---- the question
-export const solve = ({ a, op, b }) => op === '+' ? a + b : op === '-' ? a - b : a * b
-export function choices (q, random) {
+export const solve = ({ a, op, b }) => op === '+' ? a + b : op === '-' ? a - b : op === '/' ? a / b : a * b
+export function choices (q, random, level = 0) {
   const value = solve(q); const by = q.op === 'x' ? q.a : 1
-  const offsets = [-2, -1, 1, 2].map(n => n * by).filter(d => value + d >= 0)
+  // Above easy, the other answers are the slips people make: a ten forgotten, one row too many, one out.
+  const slips = !level ? [-2, -1, 1, 2].map(n => n * by) : q.op === 'x' ? [-q.a, q.a, -q.b, q.b, -10, 10] : q.op === '/' || value < 12 ? [-2, -1, 1, 2] : [-10, 10, -10, 10, -1, 1, -2, 2]
+  const offsets = [...new Set(slips)].filter(d => value + d >= 0 + (level > 0))
   const take = () => offsets.splice(Math.floor(random() * offsets.length), 1)[0]
   const tiles = [value + take(), value + take()]
   tiles.splice(Math.floor(random() * 3), 0, value)
@@ -220,11 +234,13 @@ export function choices (q, random) {
 }
 export function ask (s, random) {
   const b = s.battle; const u = mover(b); const m = b.foes[b.target]; const st = stats(member(s, u.id))
-  const bonus = b.act === 'strike' ? 0 : (st.bonus || 0) + (b.act === 'chop' ? 1 : 0)
-  const a = star(s, u, bonus)
+  const bonus = b.act === 'strike' ? 0 : (st.bonus || 0) + ({ chop: 1, comet: 2 }[b.act] || 0)
+  const rule = numbers(s); let a = star(s, u, bonus)
+  if (rule.roll > 1) a += Math.floor(random() * rule.roll)
+  if (m.split) while (a * m.times % m.split) a++ // it always shares out evenly
   const first = m.times ? { a, op: 'x', b: m.times } : m.plus ? { a, op: '+', b: m.plus } : { a, op: '-', b: m.minus }
-  const then = m.times && m.minus ? { a: a * m.times, op: '-', b: m.minus } : null
-  b.q = { ...choices(first, random), then, second: false }
+  const then = m.times && m.split ? { a: a * m.times, op: '/', b: m.split } : m.times && m.minus ? { a: a * m.times, op: '-', b: m.minus } : null
+  b.q = { ...choices(first, random, s.level), then, second: false }
   b.phase = 'question'
 }
 // Points toward the next level. Anyone behind Rowan learns faster.
@@ -248,26 +264,29 @@ export function hurt (s, id, loss) {
 export function land (s, value) {
   const b = s.battle; const f = fieldOf(b); const u = mover(b); const st = stats(member(s, u.id)); const m = b.foes[b.target]; const act = b.act
   const others = living(b).filter(x => x !== m); let more = []; let hop = null
-  if (act === 'starburst' || act === 'boom') more = others.filter(x => distance(f, x.at, m.at) === 1)
+  if (['starburst', 'comet', 'boom'].includes(act)) more = others.filter(x => distance(f, x.at, m.at) === 1)
   if (act === 'arrows' || (act === 'bolt' && st.many > 1)) more = foesNear(b, u.at, spellReach(act, st)).filter(x => x !== m).slice(0, act === 'arrows' ? (st.many || 1) : 2)
   if (act === 'chop' && st.behind) more = others.filter(x => col(f, x.at) - col(f, m.at) === col(f, m.at) - col(f, u.at) && row(f, x.at) - row(f, m.at) === row(f, m.at) - row(f, u.at))
   if (act === 'dig') { hop = landing(b, u, m); if (hop !== null) { u.at = hop; if (st.around) more = others.filter(x => distance(f, x.at, hop) === 1) } }
   const hits = [m, ...more].map(x => hurt(s, x.id, value))
-  const soothed = act === 'starburst' && st.soothe ? b.units.filter(v => v !== u && v.hp > 0 && distance(f, v.at, u.at) === 1) : []
+  const soothed = ['dart', 'starburst', 'comet'].includes(act) && st.soothe ? b.units.filter(v => v !== u && v.hp > 0 && distance(f, v.at, u.at) === 1) : []
   for (const v of soothed) v.hp = Math.min(v.max, v.hp + st.soothe)
-  if (act !== 'strike') u.cool = 3 // counts down at the start of each go, so two goes to refill
+  if (act !== 'strike') u.used++
   u.candy = false; b.quiet = 0
   const level = gain(s, u.id, hits.reduce((n, h) => n + GROW.hit + (h.pop || h.bubble ? GROW.pop : 0), 0))
-  const shown = [{ kind: 'hit', unit: u.id, act, value, hits, hop, duration: 1450 }]
+  const [duration, strike] = TIMING[act]
+  const shown = [{ kind: 'hit', unit: u.id, act, value, hits, hop, duration, strike }]
   if (level) shown.push({ kind: 'level', ...level, duration: 1500 })
   wake(b)
   return shown
 }
+// Each attack has its own little show: how long it lasts (ms), and when in it the hit lands.
+export const TIMING = { strike: [1450, 0.44], dart: [1900, 0.52], starburst: [2500, 0.6], comet: [2700, 0.58], chop: [2200, 0.5], dig: [2700, 0.58], arrows: [2300, 0.56], boom: [2200, 0.54], bolt: [2100, 0.5] }
 export function smash (b, p) {
   const u = mover(b); const whole = b.act === 'chop'; b.quiet = 0
   b.rocks[p] -= whole ? 2 : 1; const gone = b.rocks[p] <= 0
   if (gone) delete b.rocks[p]
-  if (whole) u.cool = 3
+  if (whole) u.used++
   return { kind: 'rock', unit: u.id, at: p, gone, duration: 620 }
 }
 export function support (s, spell, targetId) {
@@ -276,7 +295,7 @@ export function support (s, spell, targetId) {
   if (spell === 'heal') lift(b.units.find(v => v.id === targetId), 4)
   if (spell === 'rekindle') for (const v of b.units.filter(v => v.hp <= 0 && (st.all ? distance(f, u.at, v.at) <= 3 : v.id === targetId))) { lift(v, 99); v.at = freeNear(b, v) }
   if (spell === 'shell') for (const v of b.units) if (v.hp > 0 && distance(f, u.at, v.at) <= (st.wide || 1)) { v.shell = true; on.push(v.id); if (st.soothe) v.hp = Math.min(v.max, v.hp + 1) }
-  u.cool = 3
+  u.used++
   const level = gain(s, u.id, GROW.help)
   return [{ kind: 'cast', unit: u.id, spell, on, duration: 900 }, ...(level ? [{ kind: 'level', ...level, duration: 1500 }] : [])]
 }

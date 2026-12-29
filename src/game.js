@@ -1,27 +1,32 @@
-import { CONTENT, STORY, HINTS, GOODS, CHESTS, CARRY, GROW } from './content.js'
-import { step as stepTo, trace } from './field.js'
-import { placeOf, wildAt, chestAt, chestIndex, storyAt, folkAt, solid, doorAt, mark, square, spots } from './journey.js'
-import { rangeOf, startBattle, fieldOf, lights, stats, member, mover, living, spellsOf, spellTargets, strikeTargets, goodUsable, goodTargets, approach, nextTurn, ask, solve, choices, land as landHit, smash, support, useGood, gain, cancelTarget, wake, ASKS, nextGear, canPromote } from './battle.js'
-import { join, scenePages, games, openGame, dropGame, SLOTS, NAME } from './save.js'
-import { LINES } from './lines.js'
+import { CONTENT, STORY, HINTS, GOODS, SNACKS, QUEST, CHESTS, CARRY, GROW, LINES } from './content.js'
+import { step as stepTo, trace } from './layout.js'
+import { rangeOf, startBattle, fieldOf, lights, stats, member, mover, living, spellsOf, spellTargets, strikeTargets, magicTargets, canHit, aiming, usesLeft, TIMING, goodUsable, goodTargets, approach, nextTurn, ask, solve, choices, land as landHit, smash, support, useGood, gain, cancelTarget, wake, ASKS, nextGear, canPromote } from './battle.js'
+import { join, scenePages, games, openGame, dropGame, SLOTS, NAME, placeOf, wildAt, chestAt, chestIndex, storyAt, folkAt, solid, doorAt, mark, square, spots, carrierAt, shutAt, questItem, canOpen, inBag } from './save.js'
 export { newSave, repair, SAVE_VERSION } from './save.js'
-export const VERSION = '0.3.0'
+export const VERSION = '0.4.0'
 
 const copy = value => JSON.parse(JSON.stringify(value))
-export const PACE = 165 // ms to walk one square
+export const PACE = 140 // ms to walk one square
 const TRAVEL = ['travel1', 'travel2', 'travel3', 'travel4', 'travel5']
-// The last battle of each land closes a chapter: the story after it leads to the title, which begins the next.
+// The last battle of each land closes a chapter. After its story the boat sets sail: the kit counts that as its title
+// screen, which begins the next chapter, and src/draw.js paints the voyage there. Only the very last chapter shows the title.
 const closes = n => n > 0 && CONTENT[n]?.land !== CONTENT[n - 1].land
 // The page after a battle, one friend at a time: when the bar starts and stops filling, and when the next friend steps up (ms).
 export const TALLY = { from: 350, full: 1450, next: 3800 }
 const SIDES = ['up', 'left', 'right', 'down']
-export const sideOf = (b, menu) => b.picked && (menu[SIDES[b.pick]] || b.pick === 0 || (b.pick === 1 && menu.spells)) ? SIDES[b.pick] : menu.up ? 'up' : 'down'
+export const sideOf = (b, menu) => b.picked && (menu[SIDES[b.pick]] || b.pick === 0 || (b.pick === 1 && menu.spells)) ? SIDES[b.pick] : menu.up ? 'up' : menu.near ? 'left' : 'down'
 export const learned = (old, m) => (m.lv - old.lv) * GROW.level + m.xp - old.xp
+// What is heard while an attack plays, as [part of the way through, sound].
+const CUES = {
+  chop: [[0.08, 'leap'], [0.5, 'quake']], dig: [[0.06, 'rustle'], [0.3, 'rumble'], [0.58, 'quake']], dart: [[0.05, 'charge'], [0.32, 'zip']], starburst: [[0.05, 'charge'], [0.36, 'zip'], [0.48, 'zip']],
+  comet: [[0.05, 'charge'], [0.3, 'rumble'], [0.58, 'quake']], arrows: [[0.2, 'zip'], [0.32, 'zip'], [0.44, 'zip']], boom: [[0.14, 'leap'], [0.54, 'quake']], bolt: [[0.1, 'rumble'], [0.48, 'quake']]
+}
 export const LETTERS = [...'ABCDEFGHIJKLMNOPQRSTUVWXYZ']
 export const goodsHere = land => Object.keys(GOODS).filter(k => GOODS[k].from <= land)
 
 export function createRules (kit) {
   let g; let steps = [] // steps: the animations still to come, with what each one changes
+  let atSea = false // the boat is crossing right now, behind the kit's title screen
   let bed = null; let hush = null // the tune for this screen, and when the narrator will be done
   const now = () => kit.clock.now
   const nope = (button, quiet = false) => { g.nope = now(); kit.emit({ t: 'nope', button }); if (!quiet) kit.sound('nope') }
@@ -33,13 +38,13 @@ export function createRules (kit) {
     if (kit.commit(save => { for (const k of Object.keys(save)) delete save[k]; Object.assign(save, copy(s)) })) return true
     nope(button); return false
   }
-  const music = s => s.battle ? (s.battle.n === 12 ? 'boss' : 'battle') : s.place === 'town' || s.scene?.id === 'after' ? 'town' : TRAVEL[s.land - 1]
+  const music = s => s.battle ? (s.battle.n === 12 ? 'boss' : 'battle') : s.scene?.id === 'sail' ? 'title' : s.place === 'town' || s.scene?.id === 'after' ? 'town' : TRAVEL[s.land - 1]
 
   // Look at the save and show the screen it describes.
   function show (more = {}) {
     const s = copy(kit.save)
     const old = g.mode
-    Object.assign(g, { s, v: s.battle, since: now(), anim: null, guard: 0, heard: null, secret: null, overview: false, walk: null, shop: null, talk: null, team: null, prize: null, lit: [], pass: [], range: [], targets: [], menu: null }, more)
+    Object.assign(g, { s, v: s.battle, since: now(), anim: null, guard: 0, heard: null, secret: null, overview: false, walk: null, shop: null, talk: null, team: null, prize: null, bump: null, opening: null, lit: [], pass: [], range: [], targets: [], menu: null }, more)
     g.row = s.battle?.n && !s.spoils ? CONTENT[s.battle.n - 1].id : null
     g.ended = closes(s.spoils?.n || 0)
     if (s.spoils) { g.mode = 'spoils'; g.tally = { index: 0, since: now(), rang: false }; tune('town'); if (old !== 'spoils') kit.sound('level'); return }
@@ -56,31 +61,31 @@ export function createRules (kit) {
     g.mode = b.phase; g.guard = 0; g.secret = null; g.targets = []; g.menu = null
     if (b.phase === 'walk') { const l = lights(s); g.lit = l.lit; g.pass = l.pass } else { g.lit = []; g.pass = [] }
     if (b.phase === 'menu') g.menu = menuOf(s, u)
-    if (b.phase === 'spell') g.menu = { spells: spellsOf(s, member(s, u.id)) }
-    if (b.phase === 'bag') g.menu = { goods: Object.keys(s.bag) }
+    if (b.phase === 'spell') g.menu = { spells: spellsOf(member(s, u.id)), uses: usesLeft(s, u) }
+    if (b.phase === 'bag') g.menu = { goods: SNACKS }
     reach()
     if (b.phase === 'target') g.targets = b.act === 'strike' ? strikeTargets(s, u) : b.act.startsWith('use-') ? goodTargets(b, b.act.slice(4)) : spellTargets(s, u, b.act)
     if (b.phase === 'question') {
       g.secret = { value: solve(b.q) }; g.guard = 500
-      if (b.q.tiles.length === 3 && !b.q.preview && !s.asked.includes(b.q.op)) speak(sumLine(b.q))
+      if (b.q.tiles.length === 3 && !b.q.preview && !s.asked.includes(b.q.op) && !s.level) speak(sumLine(b.q))
     }
   }
   const sumLine = q => ({ '+': 'plus', '-': 'minus', x: 'times' })[q.op] + q.b
   // The squares the chosen attack or special can hit, lit while choosing it.
   function reach () {
-    const s = g.s; const b = s.battle; const u = mover(b); const spells = b && u ? spellsOf(s, member(s, u.id)) : []
+    const s = g.s; const b = s.battle; const u = mover(b); const spells = b && u ? spellsOf(member(s, u.id)) : []
     const side = g.menu && g.mode === 'menu' ? sideOf(b, g.menu) : null
     g.range = rangeOf(s, u, side === 'up' ? 'strike' : side === 'left' ? spells.find(x => spellTargets(s, u, x).length) || spells[0] : g.mode === 'spell' ? spells[b.pick] : g.mode === 'target' ? b.act : null)
   }
   function menuOf (s, u) {
     const b = s.battle; const m = member(s, u.id)
-    const spells = spellsOf(s, m)
+    const spells = spellsOf(m); const uses = usesLeft(s, u)
     return {
       up: strikeTargets(s, u).length > 0,
-      left: u.cool === 0 && spells.some(sp => spellTargets(s, u, sp).length > 0),
-      spells: spells.length > 0, cool: u.cool,
-      right: Object.keys(s.bag).some(k => s.bag[k] > 0 && goodUsable(b, k)),
-      down: true, go: !b.moved && !strikeTargets(s, u).length
+      left: uses > 0 && spells.some(sp => spellTargets(s, u, sp).length > 0),
+      near: magicTargets(s, u).length > 0, spells: spells.length > 0, uses, most: stats(m).uses,
+      right: SNACKS.some(k => s.bag[k] > 0 && goodUsable(b, k)),
+      down: true, go: !b.moved && !canHit(s, u)
     }
   }
   // Plays what happened, one thing at a time, over the battle as it was. Any press of A hurries it.
@@ -89,6 +94,7 @@ export function createRules (kit) {
     const next = () => {
       const a = steps.shift()
       if (!a) { done(); return }
+      const cues = (a.kind === 'hit' && CUES[a.act] || []).slice(); const lands = a.strike || 0.44
       g.anim = { ...a, start: now(), progress: 0 }; g.mode = 'animation'; g.lit = []; g.pass = []; g.range = []; g.secret = null; g.menu = null; g.targets = []
       if (a.kind === 'level') kit.sound('level')
       if (a.kind === 'cast' || a.kind === 'nap' || a.kind === 'smile') kit.sound('heal')
@@ -98,13 +104,14 @@ export function createRules (kit) {
         dur: a.duration,
         run (p) {
           g.anim.progress = p
-          if (!g.anim.struck && p >= 0.44) {
+          while (cues.length && p >= cues[0][0]) kit.sound(cues.shift()[1])
+          if (!g.anim.struck && p >= lands) {
             g.anim.struck = true
             if (a.kind === 'hit') kit.sound('hit')
             if (a.kind === 'bonk') kit.sound('bonk')
             if (a.kind === 'rock') kit.sound('hit')
           }
-          if (a.kind === 'hit' && !g.anim.popped && p > 0.62 && a.hits.some(h => h.pop || h.bubble)) { kit.sound('pop'); g.anim.popped = true }
+          if (a.kind === 'hit' && !g.anim.popped && p > lands + 0.18 && a.hits.some(h => h.pop || h.bubble)) { kit.sound('pop'); g.anim.popped = true }
         },
         end () { settle(a); next() }
       }])
@@ -138,12 +145,13 @@ export function createRules (kit) {
   }
   function win (s) {
     const b = s.battle; const n = b.n; const before = b.start
-    for (const m of s.team) gain(s, m.id, n ? GROW.story : GROW.wild)
+    for (const m of s.team) gain(s, m.id, (n ? GROW.story : GROW.wild) * GROW.land[b.land - 1])
     s.coins += b.coins
     // Something for the bag: always after a story battle, now and then after the others.
-    const snacks = Object.keys(s.bag).filter(k => GOODS[k].from <= s.land && s.bag[k] < CARRY); const items = {}
+    const snacks = SNACKS.filter(k => GOODS[k].from <= s.land && s.bag[k] < CARRY); const items = {}
     if (snacks.length && (n || kit.random() < 0.35)) { const k = snacks[Math.floor(kit.random() * snacks.length)]; s.bag[k]++; items[k] = 1 }
     s.spoils = { n, coins: b.coins, items, team: before }
+    if (b.prize && !s.found.includes(b.prize)) { s.found.push(b.prize); s.spoils.quest = b.prize }
     if (n) s.won = Math.max(s.won, n); else { s.cleared.push(mark(s, s.at)); s.wilds++ }
     s.battle = null
     kit.emit({ t: 'done', id: n ? CONTENT[n - 1].id : undefined })
@@ -156,16 +164,19 @@ export function createRules (kit) {
     tune('title')
   }
   const askName = s => front('name', { naming: { text: s.name || '', at: 0 } })
+  const askLevel = (slot, from) => front('level', { choice: { slot, from, at: 0 } }) // a new game: how big should the numbers be?
   const list = (at = kit.save.slot, row = 'game') => front('saves', { pick: { at, row, ask: false, yes: false } })
   const fresh = s => !s.begun && s.shelf.every(x => !x)
   function begin () {
-    const s = kit.save
+    const s = kit.save; const landing = atSea; atSea = false
+    if (s.crossing) kit.commit(save => { delete save.crossing })
+    if (landing) return show()
     if (s.direct) { kit.commit(save => { delete save.direct }); return show() }
     if (s.name === null) return askName(s)
-    if (fresh(s)) return enter(0)
+    if (fresh(s)) return askLevel(0, 'name')
     list()
   }
-  function enter (i) { const s = copy(kit.save); openGame(s, i); if (store(s, 'a')) { kit.fence(); show() } }
+  function enter (i, level = null) { const s = copy(kit.save); openGame(s, i); if (level !== null) s.level = level; if (store(s, 'a')) { kit.fence(); show() } }
 
   // ---- presses, by screen
   const PRESS = {
@@ -182,7 +193,14 @@ export function createRules (kit) {
       s.name = n.text
       if (!store(s, button)) return
       kit.sound('level')
-      if (fresh(s)) enter(s.slot); else list()
+      if (fresh(s)) askLevel(s.slot, 'name'); else list()
+    },
+    level (button, s) { // three signs side by side, easy first
+      const c = g.choice; const to = c.at + (button === 'left' ? -1 : button === 'right' ? 1 : 0)
+      if (button === 'b') return c.from === 'name' ? askName(s) : list(c.slot)
+      if (button === 'a') { kit.sound('level'); return enter(c.slot, c.at) }
+      if (to === c.at || to < 0 || to > 2) return nope(button)
+      c.at = to
     },
     saves (button, s) {
       const p = g.pick; const all = games(s); const by = button === 'left' ? -1 : button === 'right' ? 1 : 0
@@ -202,7 +220,7 @@ export function createRules (kit) {
       if (button !== 'a') return p.row === 'game' ? nope(button) : void (p.row = 'game')
       if (p.row === 'name') return askName(s)
       if (p.row === 'bin') { p.ask = true; p.yes = false; return }
-      enter(p.at)
+      if (all[p.at]) enter(p.at); else askLevel(p.at, 'saves')
     },
     story (button, s) {
       if (button !== 'a') return nope(button)
@@ -212,7 +230,11 @@ export function createRules (kit) {
         const { id, n } = s.scene; s.scene = null
         if (id === 'intro') s.scene = { id: 'before', n: 1, page: 0 }
         else if (id === 'before') { join(s, n); startBattle(s, n, kit.random) }
-        else if (closes(n)) { kit.solved('page'); if (store(s, button)) kit.title(); return }
+        else if (id === 'after' && closes(n) && n < CONTENT.length) {
+          const to = CONTENT[n - 1].land + 1
+          Object.assign(s, { land: to, place: 'world', at: square(to, 'S'), face: 'right', sailed: Math.max(s.sailed, to - 1), crossing: to - 1, scene: { id: 'sail', n: to - 1, first: true, page: 1 } })
+          kit.solved('page'); if (store(s, button)) { atSea = true; kit.title() } return
+        } else if (id === 'after' && n === CONTENT.length) { kit.solved('page'); if (store(s, button)) kit.title(); return }
       }
       kit.solved('page')
       if (store(s, button)) show()
@@ -227,22 +249,47 @@ export function createRules (kit) {
       const n = s.spoils.n; s.spoils = null
       if (n && STORY.after[n]) s.scene = { id: 'after', n, page: 0 }
       if (n === 1) { join(s, 2); s.at = square(1, 'S') }
-      if (closes(n) && !s.scene) { if (store(s, button)) kit.title(); return }
       if (store(s, button)) show()
     },
     roam (button, s) {
-      if (button === 'b') { g.team = { index: 0 }; g.mode = 'team'; g.since = now(); return }
+      if (g.walk) { g.walk.next = button; return } // finish the step first; arrive() answers it
+      if (button === 'b') return openBag('team')
       if (button === 'a') {
         const p = stepTo(placeOf(s), s.at, s.face)
         if (p !== null && touch(s, p)) return
         kit.sound('hop'); g.hop = now(); g.wave = true; return
       }
-      if (g.walk) g.walk.next = button; else stride(button)
+      stride(button)
     },
+    // The travelling bag. Up top the friends, below what is carried; some things then ask who they are for.
     team (button, s) {
+      const y = g.team; const things = inBag(s); const n = y.row === 'bag' ? things.length : s.team.length
       const side = button === 'left' ? -1 : button === 'right' ? 1 : 0
-      if (side && s.team.length > 1) g.team.index = (g.team.index + side + s.team.length) % s.team.length
-      else if (button === 'a' || button === 'b') { g.team = null; g.mode = 'roam' } else nope(button)
+      if (side) {
+        if (n < 2) return nope(button)
+        if (y.row === 'bag') y.pick = (y.pick + side + n) % n; else y.index = (y.index + side + n) % n
+        return
+      }
+      if (button === 'b') { if (y.row === 'who') { y.row = 'bag'; return } g.team = null; g.mode = 'roam'; return }
+      if (button === 'up') { if (y.row === 'team') return nope(button); y.row = y.row === 'who' ? 'bag' : 'team'; return }
+      if (y.row === 'team') { if (!things.length) return nope(button); y.row = 'bag'; y.pick = Math.min(y.pick, things.length - 1); return }
+      if (button !== 'a') return nope(button)
+      const name = things[y.pick]
+      if (y.row === 'bag') {
+        if (name.startsWith('q-')) return canOpen(s) ? open(s) : nope(button)
+        if (GOODS[name].wake) return nope(button) // the bell is for battles
+        y.row = 'who'; return
+      }
+      const m = s.team[y.index]; const good = GOODS[name]
+      if (good.grow) { if (m.berries >= 20) return nope(button); m.berries++ } else if (good.worn) {
+        if (m.worn === name) return nope(button)
+        if (m.worn) s.bag[m.worn] = Math.min(CARRY, s.bag[m.worn] + 1)
+        m.worn = name
+      } else { if (m.treat) return nope(button); m.treat = name }
+      s.bag[name]--
+      if (!store(s, button)) return
+      kit.sound('heal'); g.s = copy(s); const left = inBag(s)
+      Object.assign(y, { row: left.length ? 'bag' : 'team', pick: Math.max(0, Math.min(y.pick, left.length - 1)), joy: now(), gave: name })
     },
     talk (button) { if (button === 'a' || button === 'b') { g.talk = null; g.mode = 'roam' } else nope(button) },
     prize (button) { if (button === 'a' || button === 'b') { g.prize = null; g.mode = 'roam' } else nope(button) },
@@ -264,7 +311,8 @@ export function createRules (kit) {
         if (button !== 'a') return nope(button)
         const m = s.team[shop.who]
         if (m.worn === shop.wear) return nope(button)
-        s.coins -= GOODS[shop.wear].price; m.worn = shop.wear; const id = m.id; shop.wear = null
+        s.coins -= GOODS[shop.wear].price; if (m.worn) s.bag[m.worn] = Math.min(CARRY, s.bag[m.worn] + 1)
+        m.worn = shop.wear; const id = m.id; shop.wear = null
         return bought(s, button, id)
       }
       if (move(button, shop, list.length)) return
@@ -333,17 +381,17 @@ export function createRules (kit) {
       kit.solved('menu')
       if (now_ === 'up') return aim(s, 'strike')
       if (now_ === 'left') {
-        const spells = spellsOf(s, member(s, u.id))
+        const spells = spellsOf(member(s, u.id))
         if (spells.length > 1) { b.phase = 'spell'; b.pick = Math.max(0, spells.findIndex(x => spellTargets(s, u, x).length)); if (store(s, button)) show(); return }
         return aim(s, spells[0])
       }
-      if (now_ === 'right') { b.phase = 'bag'; b.pick = Math.max(0, Object.keys(s.bag).findIndex(k => s.bag[k] > 0 && goodUsable(b, k))); if (store(s, button)) show(); return }
+      if (now_ === 'right') { b.phase = 'bag'; b.pick = Math.max(0, SNACKS.findIndex(k => s.bag[k] > 0 && goodUsable(b, k))); if (store(s, button)) show(); return }
       if (menu.go) { // walk toward the nearest monster without being told how
-        const path = approach(b, 'f', u, stats(member(s, u.id)))
+        const path = approach(b, 'f', u, aiming(s, u))
         if (path.length > 1) {
           u.at = path.at(-1); b.moved = true; b.phase = 'menu'; wake(b)
           const walk = { kind: 'walk', side: 'f', id: u.id, path, duration: (path.length - 1) * 150 }
-          return strikeTargets(s, u).length ? play(s, [walk]) : endGo(s, [walk], button)
+          return canHit(s, u) ? play(s, [walk]) : endGo(s, [walk], button)
         }
       }
       endGo(s, [{ kind: 'rest', unit: u.id, duration: 260 }], button)
@@ -352,7 +400,7 @@ export function createRules (kit) {
       const b = s.battle; const u = mover(b); const list = g.menu.spells
       if (moveIn(button, b, list.length)) { if (store(s, button)) { g.s = s; reach() } return }
       if (button === 'b') { b.phase = 'menu'; b.pick = 0; if (store(s, button)) show(); return }
-      if (button !== 'a' || !spellTargets(s, u, list[b.pick]).length) return nope(button)
+      if (button !== 'a' || !usesLeft(s, u) || !spellTargets(s, u, list[b.pick]).length) return nope(button)
       aim(s, list[b.pick])
     },
     bag (button, s) {
@@ -380,6 +428,7 @@ export function createRules (kit) {
       if (button === 'a') return g.guard > 1e-6 ? nope(button, true) : answer(s)
       if (button === 'b' && q.tiles.length === 3 && !q.second) { cancelTarget(b); b.phase = 'menu'; b.pick = 0; if (store(s, button)) show(); return }
       if (button === 'up') { // hear it again, with dots to count
+        if (s.level) { if (g.heard) return nope(button, true); kit.sound('hop'); g.heard = now(); return } // bigger numbers are not read out, only shown
         if (hush !== null || !(sumLine(q) in LINES)) return nope(button, true); speak(sumLine(q)); g.heard = now(); return
       }
       const by = button === 'left' ? -1 : button === 'right' ? 1 : 0
@@ -420,7 +469,7 @@ export function createRules (kit) {
     if (ok) {
       kit.solved('answer')
       if (!s.asked.includes(q.op)) s.asked.push(q.op)
-      if (q.then) { b.q = { ...choices(q.then, kit.random), then: null, second: true }; return play(s, [{ kind: 'smile', value, duration: 620 }]) }
+      if (q.then) { b.q = { ...choices(q.then, kit.random, s.level), then: null, second: true }; return play(s, [{ kind: 'smile', value, duration: 620 }]) }
       const shown = landHit(s, value)
       return endGo(s, shown, 'a')
     }
@@ -431,16 +480,32 @@ export function createRules (kit) {
   }
 
   // ---- walking about
+  function openBag (row, pick = 0) { g.team = { index: 0, row, pick, joy: null }; g.mode = 'team'; g.since = now() }
+  function open (s) { // the key turns, the hammer falls: the road is open for good
+    s.opened.push(s.land)
+    if (!store(s, 'a')) return
+    kit.fence(); show({ opening: { land: s.land, start: now() } }); kit.sound('quake'); kit.sound('level')
+  }
+  function sail (s, dir, by) { // to the next land, or back. The save is across already; the voyage is the picture of it
+    const n = by > 0 ? s.land : s.land - 1; const first = by > 0 && s.sailed < n
+    s.land += by; s.at = square(s.land, by > 0 ? 'S' : 'X'); s.sailed = Math.max(s.sailed, n)
+    s.scene = { id: 'sail', n, page: 0, ...(first ? { first } : {}), ...(by < 0 ? { back: true } : {}) }
+    if (store(s, dir)) { kit.fence(); show() }
+  }
   function touch (s, p) { // things that are used by walking into them or pressing A
     if (chestAt(s, p)) {
       const gift = CHESTS[s.land - 1][chestIndex(s, p)] || { coins: 10 }
       s.chests.push(mark(s, p))
-      let who = null
       if (gift.coins) s.coins += gift.coins
       if (gift.good) s.bag[gift.good] = Math.min(CARRY, s.bag[gift.good] + gift.n)
-      if (gift.berry) { who = s.team.reduce((a, m) => m.berries < a.berries ? m : a); who.berries++ }
+      if (gift.berry) s.bag.berry = Math.min(CARRY, s.bag.berry + gift.berry)
       if (!store(s, 'a')) return true
-      show({ prize: { ...gift, who: who?.id ?? null } }); g.mode = 'prize'; kit.sound('level'); speak('treasure'); return true
+      show({ prize: gift }); g.mode = 'prize'; kit.sound('level'); speak('treasure'); return true
+    }
+    if (shutAt(s, p)) {
+      if (questItem(s)?.land === s.land) { openBag('bag'); return true }
+      const strong = s.land === 2 // the dwarf has a go at the boulder first
+      g.bump = { at: p, start: now(), strong }; g.talk = { who: strong ? 'thimble' : 'posy', shows: null, lost: s.land }; g.mode = 'talk'; g.since = now(); kit.sound(strong ? 'hit' : 'bonk'); speak(strong ? 'rock' : 'need'); return true
     }
     const folk = folkAt(s, p)
     if (folk) { g.talk = { who: folk[0], shows: folk[2] }; g.mode = 'talk'; g.since = now(); speak(folk[1]); return true }
@@ -455,22 +520,23 @@ export function createRules (kit) {
     const { to, dir, next } = g.walk; const s = copy(g.s); s.at = to; s.face = dir; g.s = s; g.walk = null; g.feet = !g.feet
     const door = doorAt(s, to); const wild = wildAt(s, to); const n = storyAt(s, to)
     if (n) { s.scene = { id: 'before', n, page: 0 }; if (store(s, dir)) { kit.fence(); show() } return }
-    if (wild) {
-      startBattle(s, 0, kit.random)
+    if (wild || carrierAt(s, to)) {
+      startBattle(s, 0, kit.random, wild ? 0 : s.land)
       if (store(s, dir)) { kit.sound('rustle'); kit.fence(); show() }
       return
     }
     if (door === 'town') { s.place = 'town'; s.at = spots(placeOf(s), 'E')[0]; s.face = 'up'; s.cleared = s.cleared.filter(k => !k.startsWith(s.land + ':')); if (store(s, dir)) { kit.fence(); show() } return }
     if (door === 'gate') { s.place = 'world'; s.at = square(s.land, 'T'); s.face = 'down'; if (store(s, dir)) { kit.fence(); show() } return }
-    if (door === 'onward' && s.land < 5) { s.land++; s.at = square(s.land, 'S'); if (store(s, dir)) { kit.fence(); show(); speak('onward') } return }
-    if (door === 'back' && s.land > 1) { s.land--; s.at = square(s.land, 'X'); if (store(s, dir)) { kit.fence(); show() } return }
+    if (door === 'onward' && s.land < 5) return sail(s, dir, 1)
+    if (door === 'back' && s.land > 1) return sail(s, dir, -1)
     if (['weapons', 'goods', 'shrine'].includes(door)) {
       if (!store(s, dir)) return
       kit.fence(); show({ shop: { kind: door, index: door === 'shrine' ? Math.max(0, s.team.findIndex(canPromote)) : door === 'weapons' ? Math.max(0, s.team.findIndex(m => nextGear(s, m))) : 0, joy: null } })
       speak({ weapons: 'smith', goods: 'grocer', shrine: s.team.some(canPromote) ? 'promote' : '' }[door]); return
     }
-    const on = next || (kit.down(dir) ? dir : null)
-    if (on) stride(on)
+    if ((next === 'a' || next === 'b') && store(g.s, dir)) PRESS.roam(next, copy(g.s))
+    const on = next && next !== 'a' && next !== 'b' ? next : kit.down(dir) ? dir : null
+    if (on && g.mode === 'roam') stride(on)
     const strode = !!g.walk || g.mode !== 'roam'
     if (!strode) store(g.s, dir)
     return true

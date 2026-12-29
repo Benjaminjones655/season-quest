@@ -1,16 +1,15 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { CONTENT, TEAM, MONSTERS, GOODS, STORY, FOLK, CHESTS } from '../src/content.js'
-import { WORLDS, TOWNS, FIELDS, WILDS } from '../src/maps.js'
+import { CONTENT, TEAM, MONSTERS, GOODS, STORY, FOLK, CHESTS, QUEST, SNACKS, LINES } from '../src/content.js'
+import { WORLDS, TOWNS, FIELDS, WILDS } from '../src/art.js'
 import { SHEET } from '../art/atlas.js'
-import { PLACES } from '../src/places.js'
-import { LINES } from '../src/lines.js'
+import { PLACES } from '../src/art.js'
 import { newSave, repair } from '../src/save.js'
 import { onTheWay, join, games, heroName } from '../src/save.js'
 import { readFileSync } from 'node:fs'
-import { field, cell, distance, cost, flood } from '../src/field.js'
-import { rangeOf, startBattle, fieldOf, lights, mover, stats, member, living, strikeTargets, spellTargets, ask, solve, choices, land, support, nextTurn, approach, wall, star, look } from '../src/battle.js'
-import { placeOf, spots, storyAt, solid, doorAt, battleAt } from '../src/journey.js'
+import { field, cell, distance, cost, flood } from '../src/layout.js'
+import { rangeOf, startBattle, fieldOf, lights, mover, stats, member, living, strikeTargets, spellTargets, canHit, aiming, usesLeft, spellsOf, canPromote, numbers, ask, solve, choices, land, support, nextTurn, approach, wall, star, look } from '../src/battle.js'
+import { placeOf, spots, storyAt, solid, doorAt, battleAt, square, boatAt } from '../src/save.js'
 import { parts } from '../kit/main.js'
 import { assemble } from '../kit/runtime.js'
 import { memoryStore } from '../kit/save.js'
@@ -19,21 +18,24 @@ import { next } from './player.js'
 import { learned } from '../src/game.js'
 import { tap } from '../kit/tests/stub.js'
 
-const at = (n, seed = 5) => { const s = onTheWay(newSave(), n); join(s, n); startBattle(s, n, rng(seed)); return s }
+const at = (n, seed = 5) => { const s = onTheWay(newSave(), n); s.found = QUEST.flatMap((q, i) => n >= q.after ? [i + 1] : []); s.opened = [...s.found]; join(s, n); startBattle(s, n, rng(seed)); return s }
 const goTo = (s, id) => { const b = s.battle; b.turn = b.order.findIndex(([k, i]) => k === 'f' && b.units[i].id === id); const u = mover(b); b.from = b.cursor = u.at; return u }
 const play = (save, seed = 3) => { const store = memoryStore(); const game = assemble(parts, { saves: store, seed, frames: null }); game.start(); game.tick(16); if (save) { game.jump('start') } return game }
 
 test('every picture, sprite and spoken line the story names is there', () => {
   const pages = [...STORY.intro, ...Object.values(STORY.before).flat(), ...Object.values(STORY.after).flat()]
-  for (const p of pages) { assert.ok(p.line === null || p.line in LINES, p.line); if (p.pic) assert.ok(PLACES[p.pic], p.pic); else assert.ok(SHEET.sprites['face-' + p.face]) }
+  for (const p of pages) { assert.ok(p.line === null || p.line in LINES, p.line); if (p.gift) continue; if (p.pic) assert.ok(PLACES[p.pic], p.pic); else assert.ok(SHEET.sprites['face-' + p.face]) }
   for (const name of [...pages.flatMap(p => p.shows || []), ...FOLK.flat().map(f => f[2])]) assert.ok(SHEET.sprites[name] || PLACES[name], name)
   for (const [who, line] of FOLK.flat()) assert.ok(SHEET.sprites['folk-' + who] && SHEET.sprites['face-' + who] && line in LINES, who)
   for (const [id, d] of Object.entries(TEAM)) {
-    for (let i = 0; i < 5; i++) for (const pose of ['front', 'step', 'back', 'side', 'stride', 'ready', 'attack', 'cheer']) assert.ok(SHEET.sprites[`${id}-${i}-${pose}`], `${id}-${i}-${pose}`)
+    for (let i = 0; i < 5; i++) for (const pose of ['front', 'step', 'back', 'up1', 'up2', 'side', 'stride', 'ready', 'attack', 'cheer']) assert.ok(SHEET.sprites[`${id}-${i}-${pose}`], `${id}-${i}-${pose}`)
     for (let i = 1; i < 5; i++) assert.ok(SHEET.sprites[`${d.gear}-${i}`])
   }
   for (const m of Object.values(MONSTERS)) for (const pose of ['map', 'hop', 'ready', 'bonk']) assert.ok(SHEET.sprites[`${m.art}-${pose}`])
   for (const g of Object.values(GOODS)) assert.ok(SHEET.sprites[g.art])
+  for (const q of QUEST) for (const k of ['', '-shut', '-open']) assert.ok(SHEET.sprites['q-' + q.item + k])
+  for (let n = 1; n < 5; n++) { assert.deepEqual(PLACES['sail-' + n].at.slice(2), [720, 240]); assert.ok('sail' + n in LINES && SHEET.sprites['sprite-' + n]) }
+  for (let i = 0; i < 5; i++) for (const name of [`thimble-${i}-leap`, `thimble-${i}-slam`, `bristle-${i}-dive`, `bristle-${i}-burst`, `posy-${i}-cast`, `posy-${i}-bonk`]) assert.ok(SHEET.sprites[name], name)
 })
 test('every map has its painting, at the size its squares need', () => {
   WORLDS.forEach((rows, i) => assert.deepEqual(PLACES[`world-${i + 1}`].at.slice(2), [rows[0].length * 24, rows.length * 24]))
@@ -56,6 +58,33 @@ test('story battles come in order and cannot be walked round; every chest, town 
   }
   assert.equal(battleAt('c'), 12)
 })
+test('each land has one thing in the way, and the monsters hiding what opens it can always be reached first', () => {
+  for (let land = 1; land <= 5; land++) {
+    const s = { ...newSave(), land, won: 0 }; const f = placeOf(s); const [k, g] = [spots(f, 'k'), spots(f, 'g')]; assert.equal(k.length, 1); assert.equal(g.length, 1)
+    const from = [spots(f, 'S')[0]]; const seen = new Set(from); while (from.length) { const p = from.pop(); for (const d of [1, -1, f.w, -f.w]) { const q = p + d; if (!seen.has(q) && !'#~g'.includes(f.rows[Math.floor(q / f.w)][q % f.w])) { seen.add(q); from.push(q) } } }
+    assert.ok(seen.has(k[0]), 'the carrier is on this side'); assert.ok(!seen.has(spots(f, 'X')[0]), 'nobody leaves without opening it')
+    const after = CONTENT.filter(c => c.land === land && spots(f, '123456789abc'[c.n - 1]).some(p => !seen.has(p))).map(c => c.n); assert.equal(Math.min(...after), QUEST[land - 1].after)
+    assert.ok(solid(s, g[0])); assert.ok(!solid({ ...s, opened: [land] }, g[0])); if (land < 5) assert.ok(boatAt(f) !== undefined)
+  }
+})
+test('small and heavy friends go least far, the elf furthest', () => {
+  const steps = Object.fromEntries(Object.keys(TEAM).map(id => [id, stats({ id, lv: 1, xp: 0, path: [], weapon: 0, worn: null, berries: 0 }).steps]))
+  assert.equal(Math.min(...Object.values(steps)), steps.thimble); assert.equal(steps.moss, steps.thimble); assert.ok(Object.entries(steps).every(([id, n]) => id === 'linnet' || n < steps.linnet)); assert.ok(new Set(Object.values(steps)).size >= 4)
+  assert.ok(Math.max(...Object.values(MONSTERS).map(m => m.steps)) <= 4)
+})
+test('a special runs out, and is back in the next battle; Posy has three spells to choose from as she learns', () => {
+  const s = at(4); const b = s.battle; const u = goTo(s, 'thimble'); const f = fieldOf(b); b.foes.forEach((m, i) => { m.hp = i ? 0 : 99; m.max = 99; m.bubbles = 0 }); b.foes[0].at = u.at + 1; assert.ok(f)
+  assert.equal(usesLeft(s, u), 1); b.act = 'chop'; b.target = 0; land(s, 1); assert.equal(usesLeft(s, u), 0); land(s, 1); assert.equal(usesLeft(s, u), 0)
+  startBattle(s, 4, rng(1)); assert.equal(usesLeft(s, goTo(s, 'thimble')), 1)
+  const posy = more => ({ id: 'posy', lv: 1, xp: 0, path: [], weapon: 0, worn: null, berries: 0, ...more })
+  assert.deepEqual(spellsOf(posy()), ['dart', 'starburst']); assert.deepEqual(spellsOf(posy({ lv: 10 })), ['dart', 'starburst', 'comet'])
+  const uses = [posy(), posy({ lv: 10 }), posy({ path: [0] }), posy({ path: [1] }), posy({ path: [1, 0] })].map(m => stats(m).uses); assert.equal(uses[0], 3); assert.ok(uses.every((n, i) => !i || n > uses[i - 1]), String(uses))
+  for (const id of ['thimble', 'bristle']) assert.equal(stats({ ...posy(), id }).uses, 1)
+})
+test('defense takes hearts off every bonk, and a bonk never does nothing', () => {
+  const s = at(8); const b = s.battle; const u = goTo(s, 'moss'); b.units.forEach(v => { if (v !== u) v.hp = 0 }); b.foes.forEach((m, i) => { m.hp = i ? 0 : 9; m.awake = true }); const spot = [1, -1].map(d => u.at + d).find(p => isFinite(cost(fieldOf(b), p, {}))); b.foes[0].at = spot; b.turn = -1; b.order = [['m', 0], ['f', b.units.indexOf(u)]]
+  const bonk = nextTurn(s).find(a => a.kind === 'bonk'); assert.equal(bonk.loss, Math.max(1, MONSTERS[b.foes[0].kind].bonk - stats(member(s, 'moss')).guard))
+})
 test('lit squares match the step costs for every friend on every battlefield', () => {
   for (const c of CONTENT) {
     const s = at(c.n)
@@ -68,10 +97,24 @@ test('lit squares match the step costs for every friend on every battlefield', (
     }
   }
 })
-test('swords need the next square, magic reaches two and arrows three', () => {
+test('medium and hard: every sum works out, fits its level, and survives being switched off', () => {
+  const most = [null, [40, 40, 120, 90, 110], [140, 160, 999, 180, 200]]
+  for (const level of [1, 2]) for (const c of CONTENT) for (let seed = 1; seed < 25; seed++) {
+    const s = onTheWay(newSave(), c.n); s.level = level; join(s, c.n); const random = rng(seed); startBattle(s, c.n, random); const b = s.battle
+    for (const u of b.units) for (const m of living(b)) for (const act of ['strike', u.id === 'posy' ? 'comet' : 'strike']) {
+      goTo(s, u.id); b.act = act; b.target = m.id; ask(s, random); const q = b.q; const first = solve(q); const value = q.then ? solve(q.then) : first; const where = `${level} ${c.id} ${u.id} ${JSON.stringify(q)}`
+      assert.ok(q.a >= star(s, u) && Number.isInteger(first) && Number.isInteger(value) && value >= 1 && first <= most[level][c.land - 1], where)
+      for (const t of q.then ? [q.tiles, choices(q.then, random, level).tiles] : [q.tiles]) assert.ok(t.length === 3 && new Set(t).size === 3 && t.every(v => Number.isInteger(v) && v >= 1), where)
+      assert.equal(q.op, m.times ? 'x' : m.plus ? '+' : '-'); if (level === 1) assert.ok(!m.split)
+      b.moved = true; const kept = repair(JSON.parse(JSON.stringify(s))); assert.equal(kept.level, level); assert.deepEqual(kept.battle.q, q); assert.deepEqual(kept.battle.foes, b.foes)
+    }
+  }
+  assert.equal(numbers({ level: 0, land: 1 }).k, 1); assert.equal(repair({ ...newSave(), level: 7 }).level, 0)
+})
+test('swords and wands need the next square, sparks reach two and arrows three', () => {
   const s = at(9); const f = fieldOf(s.battle); const m = s.battle.foes[0]
   s.battle.foes.slice(1).forEach(x => { x.hp = 0 })
-  for (const [id, reach] of [['rowan', 1], ['posy', 2], ['linnet', 3], ['crank', 3], ['moss', 1]]) {
+  for (const [id, reach] of [['rowan', 1], ['posy', 1], ['ember', 2], ['linnet', 3], ['crank', 3], ['moss', 1]]) {
     member(s, id).path = []; const u = goTo(s, id)
     for (let p = 0; p < f.w * f.h; p++) { u.at = p; assert.equal(strikeTargets(s, u).includes(m.id), distance(f, p, m.at) <= reach) }
   }
@@ -97,11 +140,11 @@ test('the right answer is as likely in any of the three places', () => {
 })
 test('every power does what it promises', () => {
   const s = at(9); const b = s.battle; const f = fieldOf(b)
-  const lone = (id, foeCells) => { const u = goTo(s, id); u.cool = 0; b.foes.forEach((m, i) => { m.hp = foeCells[i] === undefined ? 0 : m.max; m.bubbles = 0; if (foeCells[i] !== undefined) m.at = foeCells[i] }); return u }
+  const lone = (id, foeCells) => { const u = goTo(s, id); u.used = 0; b.foes.forEach((m, i) => { m.hp = foeCells[i] === undefined ? 0 : m.max; m.bubbles = 0; if (foeCells[i] !== undefined) m.at = foeCells[i] }); return u }
   const here = cell(f, 5, 0)
   for (const m of s.team) m.path = []
   let u = lone('posy', [here + 2, here + 3, here + 2 + f.w]); u.at = here
-  b.act = 'starburst'; b.target = 0; assert.equal(land(s, 2)[0].hits.length, 3, 'the burst reaches both neighbours'); assert.equal(u.cool, 3)
+  b.act = 'starburst'; b.target = 0; assert.equal(land(s, 2)[0].hits.length, 3, 'the burst reaches both neighbours'); assert.equal(u.used, 1)
   u = lone('linnet', [here + 3, here + 2, here + 1]); u.at = here; b.act = 'arrows'; b.target = 0; assert.equal(land(s, 2)[0].hits.length, 2)
   member(s, 'linnet').path = [0, 0]; assert.equal(land(s, 1)[0].hits.length, 3); member(s, 'linnet').path = []
   u = lone('bristle', [here + 4]); u.at = here; b.act = 'dig'; b.target = 0; assert.deepEqual(spellTargets(s, u, 'dig'), [0]); land(s, 1); assert.equal(distance(f, u.at, b.foes[0].at), 1)
@@ -136,7 +179,7 @@ test('monsters never share a square or stand in the water, over long battles', (
 test('a friend sent forward by the menu always gets nearer or can already hit', () => {
   for (const c of CONTENT) for (let seed = 1; seed < 12; seed++) {
     const s = at(c.n, seed); const b = s.battle
-    for (let i = 0; i < 40 && living(b).length; i++) { const u = mover(b); if (u && !strikeTargets(s, u).length) { const path = approach(b, 'f', u, stats(member(s, u.id))); assert.ok(lights(s).lit.includes(path.at(-1))); u.at = path.at(-1) } nextTurn(s) }
+    for (let i = 0; i < 40 && living(b).length; i++) { const u = mover(b); if (u && !canHit(s, u)) { const path = approach(b, 'f', u, aiming(s, u)); assert.ok(lights(s).lit.includes(path.at(-1))); u.at = path.at(-1) } nextTurn(s) }
     assert.ok(b.units.some(u => strikeTargets(s, u).length), `${c.id}: somebody reached a target`)
   }
 })
@@ -176,7 +219,7 @@ test('choosing attack lights exactly the squares it can hit, even with nobody th
       goTo(s, u.id); const reach = stats(member(s, u.id)).reach; const lit = rangeOf(s, u, 'strike')
       for (let p = 0; p < f.w * f.h; p++) if (p !== u.at && f.rows[Math.floor(p / f.w)][p % f.w] !== '#') assert.equal(lit.includes(p), distance(f, u.at, p) <= reach)
       if (reach === 1) assert.ok(lit.length <= 4)
-      for (const spell of TEAM[u.id].spells.filter(Boolean)) for (const id of spellTargets(s, u, spell).filter(Number.isInteger)) assert.ok(rangeOf(s, u, spell).includes(s.battle.foes[id].at))
+      for (const spell of spellsOf(member(s, u.id))) for (const id of spellTargets(s, u, spell).filter(Number.isInteger)) assert.ok(rangeOf(s, u, spell).includes(s.battle.foes[id].at))
     }
   }
   const s = at(1); const game = assemble(parts, { saves: memoryStore({ save: s }), seed: 2, frames: null }); game.start(); game.tick(16); tap(game, 'a')
@@ -186,7 +229,7 @@ test('choosing attack lights exactly the squares it can hit, even with nobody th
 })
 test('attack always asks which enemy, only offers those in reach, and B goes back', () => {
   const s = at(2); const b = s.battle; const f = fieldOf(b); const u = goTo(s, 'posy'); s.battle.phase = 'menu'; b.foes.forEach(m => { m.awake = true })
-  const near = Array.from({ length: f.w * f.h }, (_, p) => p).filter(p => distance(f, p, u.at) === 2 && isFinite(cost(f, p, {})) && !b.units.some(v => v.at === p))
+  const near = Array.from({ length: f.w * f.h }, (_, p) => p).filter(p => distance(f, p, u.at) === 1 && isFinite(cost(f, p, {})) && !b.units.some(v => v.at === p))
   b.foes[0].at = near[0]; b.foes[1].at = near[1]
   for (const many of [1, 2]) {
     const save = JSON.parse(JSON.stringify(s)); if (many === 1) save.battle.foes[1].at = f.w * f.h - 1 - [...f.rows.at(-1)].reverse().findIndex(c => c === '.')
@@ -202,7 +245,8 @@ test('the hero takes the name the player types, asked once, and can be renamed',
   const store = memoryStore(); const game = assemble(parts, { saves: store, seed: 2, frames: null }); game.start(); game.tick(16); tap(game, 'a')
   const g = () => game.state.play; const type = word => { for (const c of word) { const to = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ<>'.indexOf(c); for (let n = 0; g().naming && g().naming.at !== to && n < 40; n++) tap(game, g().naming.at < to ? (to - g().naming.at >= 7 ? 'down' : 'right') : 'left'); tap(game, 'a') } }
   assert.equal(g().mode, 'name'); type('MAXX<'); assert.equal(g().naming.text, 'MAX'); type('>')
-  assert.equal(g().mode, 'story'); assert.equal(heroName(store.get('save')), 'MAX')
+  assert.equal(g().mode, 'level', 'then how big the numbers are'); tap(game, 'b'); assert.equal(g().mode, 'name'); assert.equal(g().naming.text, 'MAX'); type('>'); tap(game, 'a')
+  assert.equal(g().mode, 'story'); assert.equal(heroName(store.get('save')), 'MAX'); assert.equal(store.get('save').level, 0)
   const again = assemble(parts, { saves: store, seed: 2, frames: null }); again.start(); again.tick(16); tap(again, 'a')
   assert.equal(again.state.play.mode, 'saves', 'not asked again'); tap(again, 'up'); tap(again, 'a'); assert.equal(again.state.play.naming.text, 'MAX')
   for (let i = 0; i < 3; i++) tap(again, 'b'); assert.equal(again.state.play.mode, 'name'); tap(again, 'b'); assert.equal(again.state.play.mode, 'saves', 'B with nothing typed goes back'); assert.equal(store.get('save').name, 'MAX')
@@ -211,19 +255,62 @@ test('three games are kept apart: a new one, opening either, and throwing one aw
   const v2 = JSON.parse(readFileSync(new URL('./saves/v2.json', import.meta.url))); const store = memoryStore({ save: v2 })
   const open = () => { const x = assemble(parts, { saves: store, seed: 2, frames: null }); x.start(); x.tick(16); tap(x, 'a'); return x }
   let game = open(); const g = () => game.state.play; assert.equal(g().mode, 'name', 'an older game is kept, and asks for a name'); tap(game, 'a'); for (let i = 0; i < 3; i++) tap(game, 'down'); for (let i = 0; i < 6; i++) tap(game, 'right'); tap(game, 'a')
-  assert.equal(g().mode, 'saves'); assert.deepEqual(games(game.state.save).map(x => !!x), [true, false, false]); const team = JSON.stringify(v2.team)
+  assert.equal(g().mode, 'saves'); assert.deepEqual(games(game.state.save).map(x => !!x), [true, false, false]); const team = JSON.stringify(v2.team.map(m => ({ ...m, treat: null })))
   tap(game, 'right'); assert.equal(g().pick.at, 1); tap(game, 'down'); assert.equal(g().pick.row, 'game', 'nothing to throw away there'); tap(game, 'a')
+  assert.equal(g().mode, 'level'); tap(game, 'b'); assert.equal(g().mode, 'saves'); assert.equal(g().pick.at, 1); assert.equal(game.state.save.slot, 0, 'nothing begun yet'); tap(game, 'a'); tap(game, 'left'); tap(game, 'right'); tap(game, 'right'); tap(game, 'right'); tap(game, 'a')
+  assert.equal(game.state.save.level, 2); assert.equal(game.state.save.shelf[0].level, 0, 'each game keeps its own level')
   assert.equal(g().mode, 'story'); assert.equal(game.state.save.won, 0); assert.equal(game.state.save.name, 'A'); assert.equal(JSON.stringify(game.state.save.shelf[0].team), team)
   game = open(); assert.equal(g().pick.at, 1); tap(game, 'left'); tap(game, 'a'); assert.equal(JSON.stringify(game.state.save.team), team); assert.equal(game.state.save.won, v2.won); assert.equal(game.state.save.slot, 0); assert.ok(game.state.save.shelf[1])
   game = open(); tap(game, 'down'); tap(game, 'a'); assert.ok(g().pick.ask); assert.equal(g().pick.yes, false); tap(game, 'a'); assert.ok(games(game.state.save)[0], 'the hand starts on keeping it')
   tap(game, 'right'); tap(game, 'down'); tap(game, 'a'); tap(game, 'right'); tap(game, 'a'); assert.deepEqual(games(game.state.save).map(x => !!x), [true, false, false]); assert.equal(JSON.stringify(game.state.save.team), team, 'the other game is untouched')
   tap(game, 'left'); tap(game, 'down'); tap(game, 'a'); tap(game, 'right'); tap(game, 'a'); assert.deepEqual(games(game.state.save), [null, null, null]); assert.equal(game.state.save.name, 'A')
   assert.deepEqual(repair(store.get('save')), store.get('save'))
-  tap(game, 'a'); assert.equal(g().mode, 'story')
+  tap(game, 'a'); assert.equal(g().mode, 'level'); tap(game, 'a'); assert.equal(g().mode, 'story')
 })
 test('a save that will not write loses neither game', () => {
   const s = onTheWay(newSave(), 5); delete s.direct; const store = memoryStore({ save: s }); let fail = false
   const game = assemble(parts, { saves: { ...store, set: (k, v) => { if (fail && k === 'save') throw Error('full'); store.set(k, v) } }, seed: 1, frames: null }); game.start(); game.tick(16); tap(game, 'a'); fail = true
-  const before = JSON.stringify(game.state.save); tap(game, 'right'); tap(game, 'a'); assert.equal(JSON.stringify(game.state.save), before); assert.equal(game.state.play.mode, 'saves')
+  const before = JSON.stringify(game.state.save); tap(game, 'right'); tap(game, 'a'); tap(game, 'a'); assert.equal(JSON.stringify(game.state.save), before); assert.equal(game.state.play.mode, 'level'); tap(game, 'b'); assert.equal(game.state.play.mode, 'saves')
   tap(game, 'left'); tap(game, 'down'); tap(game, 'a'); tap(game, 'right'); tap(game, 'a'); assert.equal(JSON.stringify(game.state.save), before)
+})
+test('on the road: B opens the bag, food waits for the next battle, a berry stays for good, worn things swap', () => {
+  const s = onTheWay(newSave(), 4); Object.assign(s.bag, { apple: 1, berry: 1, boots: 1, ring: 1, bell: 1 }); s.team[0].worn = 'ring'
+  const store = memoryStore({ save: s }); const game = assemble(parts, { saves: store, seed: 2, frames: null }); game.start(); game.tick(16); tap(game, 'a'); const g = () => game.state.play; const save = () => game.state.save
+  tap(game, 'b'); assert.equal(g().mode, 'team'); tap(game, 'down'); assert.equal(g().team.row, 'bag')
+  tap(game, 'a'); assert.equal(g().team.row, 'who'); tap(game, 'a'); assert.equal(save().bag.apple, 0); assert.equal(save().team[0].treat, 'apple')
+  const pick = name => { for (let i = 0; i < 9; i++) { tap(game, 'left') } const list = Object.keys(GOODS).filter(k => save().bag[k] > 0); while (list[g().team.pick] !== name) tap(game, 'right') }
+  pick('bell'); tap(game, 'a'); assert.equal(g().team.row, 'bag', 'the bell is for battles')
+  const before = stats(save().team[0]); pick('berry'); tap(game, 'a'); tap(game, 'a'); assert.equal(stats(save().team[0]).hearts, before.hearts + 1)
+  pick('boots'); tap(game, 'a'); tap(game, 'a'); assert.equal(save().team[0].worn, 'boots'); assert.equal(save().bag.ring, 2); assert.equal(stats(save().team[0]).steps, before.steps + 1)
+  tap(game, 'b'); assert.equal(g().mode, 'roam')
+  const t = JSON.parse(JSON.stringify(save())); assert.deepEqual(repair(t), t); startBattle(t, 4, rng(1)); assert.equal(t.battle.units[0].max, stats(t.team[0]).hearts + GOODS.apple.meal); assert.equal(t.team[0].treat, null)
+})
+test('the road is shut until the right monsters give up the key, then opens for good', () => {
+  for (const land of [1, 2, 3, 4, 5]) {
+    const n = QUEST[land - 1].after; const s = onTheWay(newSave(), n); s.found = s.found.filter(x => x !== land); s.opened = s.opened.filter(x => x !== land); const f = placeOf(s); const gate = square(land, 'g')
+    s.at = gate - 1; s.face = 'right'; const store = memoryStore({ save: s }); const game = assemble(parts, { saves: store, seed: 2, frames: null }); game.start(); game.tick(16); tap(game, 'a'); const g = () => game.state.play; assert.ok(f)
+    tap(game, 'right'); assert.equal(g().mode, 'talk'); assert.equal(g().talk.lost, land); tap(game, 'a'); assert.equal(g().s.at, gate - 1)
+    for (let i = 0; i < 9000 && !(game.state.save.found.includes(land) && g().mode === 'roam'); i++) { const b = next(game.state); if (b) tap(game, b); else game.tick(67) }
+    assert.ok(game.state.save.found.includes(land), 'land ' + land); assert.ok(!game.state.save.opened.includes(land))
+    for (let i = 0; i < 4000 && !game.state.save.opened.includes(land); i++) { const b = next(game.state); if (b) tap(game, b); else game.tick(67) }
+    assert.ok(game.state.save.opened.includes(land)); assert.ok(!solid(game.state.save, gate)); assert.deepEqual(repair(JSON.parse(JSON.stringify(game.state.save))), game.state.save)
+  }
+})
+test('a land ends with a sprite set free and a voyage to the next, never the title picture', () => {
+  for (const n of [3, 5, 8, 10]) {
+    const s = at(n); const land = s.land; Object.assign(s, { battle: null, won: n, at: spots(placeOf(s), '123456789abc'[n - 1])[0], spoils: { n, coins: 5, items: {}, team: s.team.map(m => ({ id: m.id, lv: m.lv, xp: m.xp })) } })
+    const store = memoryStore({ save: repair(s) }); const game = assemble(parts, { saves: store, seed: 2, frames: null }); game.start(); game.tick(16); tap(game, 'a'); const seen = []
+    for (let i = 0; i < 400 && !(game.state.save.land > land && game.state.play?.mode === 'roam'); i++) {
+      if (game.state.screen === 'title') { assert.equal(game.state.save.crossing, land); if (seen.at(-1) !== 'voyage') seen.push('voyage') } else if (game.state.play.mode === 'story') { const k = Object.keys(game.state.play.page)[0]; if (seen.at(-1) !== k) seen.push(k) }
+      tap(game, 'a'); game.tick(200)
+    }
+    assert.deepEqual(seen, ['pic', 'gift', 'voyage', 'view']); assert.equal(game.state.save.land, land + 1); assert.equal(game.state.save.sailed, land); assert.ok(!('crossing' in game.state.save))
+    // switched off at sea: the title, the list of games, and then the new land
+    const half = assemble(parts, { saves: memoryStore({ save: { ...repair(s), name: 'A', direct: false, spoils: null, land: land + 1, at: square(land + 1, 'S'), sailed: land, crossing: land, scene: { id: 'sail', n: land, first: true, page: 1 } } }), seed: 2, frames: null }); half.start(); half.tick(16); assert.ok(!half.state.save?.crossing); tap(half, 'a'); assert.equal(half.state.play.mode, 'saves'); tap(half, 'a'); assert.equal(half.state.play.page.view, land + 1)
+  }
+})
+test('every save 0.3.0 could write opens in the same place in the story', () => {
+  const old = JSON.parse(readFileSync(new URL('./saves/v3.json', import.meta.url))); const s = repair(old)
+  for (const k of ['won', 'land', 'coins', 'name', 'slot']) assert.deepEqual(s[k], old[k], k)
+  assert.deepEqual(s.team.map(({ treat, ...m }) => m), old.team); assert.equal(s.chests.length, old.chests.length); assert.deepEqual(repair(s), s)
 })

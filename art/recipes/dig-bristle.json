@@ -1,0 +1,39 @@
+{
+ "cols": 5,
+ "rows": 2,
+ "names": [
+  "bristle-0-dive",
+  "bristle-1-dive",
+  "bristle-2-dive",
+  "bristle-3-dive",
+  "bristle-4-dive",
+  "bristle-0-burst",
+  "bristle-1-burst",
+  "bristle-2-burst",
+  "bristle-3-burst",
+  "bristle-4-burst"
+ ],
+ "height": {
+  "bristle-0-dive": 84,
+  "bristle-1-dive": 84,
+  "bristle-2-dive": 84,
+  "bristle-3-dive": 84,
+  "bristle-4-dive": 84,
+  "bristle-0-burst": 124,
+  "bristle-1-burst": 124,
+  "bristle-2-burst": 124,
+  "bristle-3-burst": 124,
+  "bristle-4-burst": 124
+ },
+ "flat": [],
+ "colors": 36,
+ "tol": 48,
+ "specks": 2,
+ "pocket": 24,
+ "sheet": "dig-bristle.png",
+ "refs": [
+  "art/src/fight-bristle.png"
+ ],
+ "prompt": "16-bit Sega Genesis fantasy adventure pixel art, rounded friendly characters, dark colored outlines, two or three shades per color, bright storybook colors, clear shapes. No text, nothing scary. Use the reference only for pixel style, outline and palette. A clean sprite sheet on a perfectly uniform pure bright magenta #FF00FF background with no ground shadows, no grid lines, no scene and no labels. Exactly 5 columns by 2 rows of equal cells, 10 separate sprites, landscape 3:2. Every sprite is centred in its own cell, fills at most 75 percent of it, never touches or crosses into a neighbour, and its whole silhouette is visible. Chunky crisp pixels. The reference sheet shows this exact character in five costumes, left to right. Draw the same five costumes in two new action poses, large detailed battle sprites, facing RIGHT, the same body scale in every cell. a stout badger standing upright with a red scarf and big paws with short round claws. Column 1: only the red scarf. Column 2: Brawler: brown boxing wraps and a red headband. Column 3: Burrower: a miner helmet with a lamp and leather harness. Column 4: Thunder Badger: gold trimmed yellow armour with a lightning symbol and glowing yellow gloves. Column 5: Shadow Badger: gold trimmed dark violet ninja suit with a moon symbol and glowing violet gloves. Row 1: diving head first straight down into a mound of brown earth: only his back half, hind legs and stubby tail stick up out of the flying dirt. Row 2: bursting up out of a mound of brown earth with both paws punching high over his head, grinning, clods of dirt flying.",
+ "model": "OpenAI gpt-image (built-in ImageGen)"
+}

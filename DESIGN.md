@@ -1,5 +1,31 @@
 # Season Quest · Design brief
 
+## Version 0.4.0: what replaces both parts below
+
+Asked for by the user on 2026-12-29.
+
+- **Steps are a stat.** Thimble and Moss 2, Rowan, Posy, Bristle and Crank 3, Ember 4, Linnet 5.
+- **Four signs, the same everywhere:** a heart for hearts, a boot for steps, crossed swords for power, a shield for defense. Defense takes its number off a bonk, never below 1.
+- **Specials are limited in each battle.** Stars under the button show how many are left. Thimble, Bristle and Crank 1, Rowan, Ember, Linnet and Moss 2, Posy 3. Promotions add more.
+- **Posy** hits next to her with her wand, and has three ranged spells that share her uses: dart, starburst, and comet, which comes at level 10 with one more use.
+- **Each special has its own scene:** Thimble leaps and quakes the ground, Bristle tunnels, Posy casts, Linnet's arrows rain down, Rowan calls lightning, Crank's cannon booms.
+- **The bag** opens with B while travelling. Apples and cakes give extra hearts for the next battle, candy extra power, boots and the ring are worn, a berry adds a heart for good.
+- **One thing blocks the road in each land,** and one group of monsters carries what opens it: a key for the gate, a hammer for the boulder (Thimble tries first, and is too strong for it), planks for the bridge, a lantern, a cog.
+- **Lands** are 48 by 32 squares.
+- **Three number levels,** picked after the hero's name and again for each new game: a sprout, an apple tree or an oak, each beside two sums of its kind. The game keeps its level. Story, maps, friends, shops and the length of a battle are the same; the numbers in the sums are not. They live in `LEVELS` in `src/content.js`.
+
+| Land | Easy | Medium, grades 1 to 2 | Hard, grades 3 to 4 |
+|---|---|---|---|
+| Spring | add 1 to 3 | add within 25 | add two figures |
+| Summer | take away 1 to 5 | take away within 25 | take away two figures |
+| Fall | take away to 9 from the teens | add and take away within 100 | add and take away three figures |
+| Winter | times 2 and 3 | times 3 to 5 | times tables to 9, and times then share out |
+| Tower | times, then take away | times 3 to 5, then take away | two figures times one, then take away or share out |
+
+- Above easy, a swing also rolls a little luck, so the same friend does not ask the same sum all day. Wrong answers are the usual slips: a ten forgotten, one row too many. Help comes after a miss or with Up: counting dots, then hundreds, tens and ones, or three easy rows of the table. The narrator reads sums aloud only on easy.
+- **The end of a land** frees one sprite, shows all four globes and how the freed one helps, then the boat sails to the next land. The title is not shown. The kit sees the crossing as its title, which is how it closes a chapter; `src/draw.js` paints the voyage there.
+- **Saves:** format 4. Formats 1 to 3 are carried over.
+
 ## Version 0.2.0: what replaces the brief below
 
 On 2026-12-28 the user asked for the game to be almost exactly like Shining Force, with story, travel, towns, stores, items, and experience for each character. Where this section and the older brief differ, this section is right. The numbers live in `src/content.js`.
@@ -12,8 +38,7 @@ On 2026-12-28 the user asked for the game to be almost exactly like Shining Forc
 - **After a battle:** one page for each friend with the bar filling, the experience from the whole battle and any stats that rose. The bag below shows coins and items. Pages turn by themselves, A hurries, Left and Right browse, B skips. Story battles always give one item, roaming battles about one time in three.
 - **Shops:** weapons add 1 power each, four steps, one new step per land. Items: apple, cake, bell, candy, boots, ring.
 - **Mercy:** if everyone is dizzy they nap, wake with full hearts, monsters keep their damage, bonks shrink to 1 and tries are unlimited.
-- **Chapters:** finishing a land returns to the title. A continues.
-- **Saves:** format 3. Each Cubby player has three games. After the title, the list shows each game's town, level and coins: A opens one, the plus starts a new one, Down then A throws one away after a second screen where the hand starts on keeping it. Formats 1 and 2 are carried over.
+- **Saves:** Each Cubby player has three games. After the title, the list shows each game's town, level and coins: A opens one, the plus starts a new one, Down then A throws one away after a second screen where the hand starts on keeping it.
 - **The hero's name:** asked once for each player, with letter tiles, and used in all their games. The quill on the list changes it. An empty name is ROWAN. The kit gives a game no way to read the name on the Cubby profile, and its tests forbid reaching into the page for it.
 - **Alder,** a very old wizard, comes to the gray harbor and asks the hero and Posy to help save the Season Sprites. He tells the whole story, so the narrator's voice is his.
 

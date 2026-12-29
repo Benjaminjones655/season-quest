@@ -15,40 +15,46 @@
       "seconds": 4.4
     },
     {
-      "name": "Walking First Meadow",
-      "beat": "place",
+      "name": "The key opens the garden gate",
+      "beat": "world",
       "word": "brook",
-      "seconds": 3
+      "seconds": 3.4
     },
     {
-      "name": "A quarry battle: range, target and a take-away sum",
+      "name": "Bristle tunnels under a Sandcrab: a take-away sum",
       "beat": "action",
       "word": "quarry",
-      "seconds": 4.6
+      "seconds": 4
     },
     {
-      "name": "Buying better gear",
+      "name": "Sailing to the summer land with the freed Spring Sprite",
       "beat": "place",
       "word": "quarry",
-      "seconds": 3.5
+      "seconds": 4
     },
     {
-      "name": "A fall battle",
-      "beat": "place",
+      "name": "Posy calls down a comet",
+      "beat": "best",
       "word": "ridge",
-      "seconds": 3.8
+      "seconds": 4
     },
     {
       "name": "Level up, with stats and the bag",
       "beat": "surprise",
       "word": "woods",
-      "seconds": 3.4
+      "seconds": 3.2
     },
     {
-      "name": "A times sum in the snow",
-      "beat": "best",
+      "name": "Linnet's volley of arrows: a times sum in the snow",
+      "beat": "action",
       "word": "lake",
-      "seconds": 4.2
+      "seconds": 3.9
+    },
+    {
+      "name": "Picking easy, medium or hard: a sprout, an apple tree or an oak",
+      "beat": "world",
+      "word": "start",
+      "seconds": 2.8
     },
     {
       "name": "Title",

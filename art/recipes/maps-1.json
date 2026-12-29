@@ -1,5 +1,5 @@
 {
  "out": "art/maps-1.png",
- "prompt": "Maps and story pictures on one sheet: world-1, town-1, battle-3, wild-1, battle-1, battle-2, world-2, town-2, battle-5, battle-4, wild-2, world-3, town-3, battle-6, battle-7, battle-8, wild-3. Each has its own recipe with its prompt.",
+ "prompt": "Maps and story pictures on one sheet: world-1, world-2, world-3, town-1, town-2, battle-5, town-3, battle-6, battle-7, battle-8, battle-3, battle-4, wild-1, battle-1, battle-2, wild-2, wild-3. Each has its own recipe with its prompt.",
  "model": "OpenAI gpt-image (built-in ImageGen), packed by tools/pack.py"
 }

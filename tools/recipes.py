@@ -1,17 +1,19 @@
 """Writes the layout sketches (art/src/*-block.png) and picture recipes (art/recipes/*.json) for the whole journey.
-Run from the game folder:  python3 tools/recipes.py    (needs pillow and node)
-Each painting copies a sketch made from src/maps.js, so what can be walked on is what the picture shows."""
-import json, math, subprocess
+Run from the game folder:  python3 tools/recipes.py [name ...]    (needs pillow and node; with names, writes only those)
+Each painting copies a sketch made from src/art.js, so what can be walked on is what the picture shows."""
+import json, math, subprocess, sys
 import numpy as np
 from scipy import ndimage
 from pathlib import Path
 from PIL import Image, ImageDraw
-M=json.loads(subprocess.check_output(['node','--input-type=module','-e',"import * as m from './src/maps.js';console.log(JSON.stringify(m))"]))
+M=json.loads(subprocess.check_output(['node','--input-type=module','-e',"import * as m from './src/art.js';console.log(JSON.stringify(m))"]))
 SRC,REC=Path('art/src'),Path('art/recipes')
 STYLE=Path('art/style/style.txt').read_text().strip()
 MODEL='OpenAI gpt-image (built-in ImageGen)'
 MAPREF,FIGHT='art/style/mocks/map-a.png','art/style/mocks/fight-a.png'
+ONLY=set(sys.argv[1:])
 def recipe(name,prompt,refs,**more):
+    if ONLY and name not in ONLY: return
     (REC/f'{name}.json').write_text(json.dumps({**more,'refs':refs,'prompt':STYLE+' '+prompt,'model':MODEL},indent=1,ensure_ascii=False)+'\n')
 LAND=[
  dict(mood='endless spring, fresh greens and pink blossom',ground=('#a9d873','short pale green grass'),slow=('#8a5a34','brown squelchy mud, clearly lumpy and darker'),tree='one round pink blossom or green tree',hill='one mossy rock mound',water='clear blue stream',wall='grey boulders',edge='dense spring forest of green and pink blossom trees'),
@@ -23,10 +25,15 @@ LAND=[
 EDGE=['#2f7d46','#b5672e','#8c3a2c','#3f4a86','#43285c']
 WATER='#3f8fdc'; WALL='#6d6675'
 def sketch(name,rows,wide,tall,ox,oy,n,boxes=(),trails=()):
+    if ONLY and name not in ONLY: return
+    if outer_river(rows,n): rows=[r.replace('g','~') for r in rows] # the bridge is a sprite over the river
+    return paint(name,rows,wide,tall,ox,oy,n,boxes,trails)
+def outer_river(rows,n): return n==2 and len(rows)==32
+def paint(name,rows,wide,tall,ox,oy,n,boxes,trails):
     """Soft-edged land: each kind of ground is a blurred mask, so ponds and clearings are round, not boxes."""
     L=LAND[n]; q=32; px=1536/wide; rnd=np.random.default_rng(len(name)*31+n)
     kinds={'edge':EDGE[n],'ground':L['ground'][0],',':L['slow'][0],'~':WATER,'wall':WALL}
-    cell=np.full((tall,wide),'edge',dtype=object); outer=ox==0 and wide in (30,21) and rows in M['WORLDS']+M['TOWNS']
+    cell=np.full((tall,wide),'edge',dtype=object); outer=ox==0 and wide in (48,21) and len(rows) in (32,14)
     for y,row in enumerate(rows):
         for x,c in enumerate(row):
             cell[y+oy,x+ox]=('edge' if outer else 'wall') if c=='#' else c if c in ',~' else 'ground'
@@ -49,7 +56,7 @@ def sketch(name,rows,wide,tall,ox,oy,n,boxes=(),trails=()):
     for y,row in enumerate(rows):
         for x,c in enumerate(row):
             x0,y0=(x+ox)*px,(y+oy)*px
-            if c=='T' and rows not in M['WORLDS']: d.ellipse([x0+3,y0+3,x0+px-3,y0+px-3],fill='#1f8a3f',outline='black',width=3)
+            if c=='T' and len(rows)!=32: d.ellipse([x0+3,y0+3,x0+px-3,y0+px-3],fill='#1f8a3f',outline='black',width=3)
             if c=='^': d.polygon([(x0+4,y0+px-4),(x0+px/2,y0+4),(x0+px-4,y0+px-4)],fill='#8b7a66',outline='black')
     for (x,y,w,h,col) in boxes: d.rectangle([x*px,y*px,(x+w)*px,(y+h)*px],fill=col,outline='black',width=5)
     im.quantize(24).save(SRC/f'{name}-block.png',optimize=True)
@@ -88,9 +95,9 @@ for i,w in enumerate(M['WILDS']): battle(f'wild-{i+1}',w['rows'],i)
 VILLAGE=['a tiny village of three cottages with blue and red roofs among blossom','a tiny beach village of three white huts with striped awnings','a tiny village of three mushroom-shaped treehouse cottages','a tiny village of three snowy log cabins with lit yellow windows','a tiny camp of three bright striped tents with a brass cog flag']
 for i,rows in enumerate(M['WORLDS']):
     L=LAND[i]; (tx,ty),=[(r.index('T'),y) for y,r in enumerate(rows) if 'T' in r]
-    sketch(f'world-{i+1}',rows,30,20,0,0,i,[(tx-1.4,ty-2.2,2.8,2.1,'#e8483f')],[way(rows,find(rows,'S')[0],p) for p in find(rows,'TXC')])
+    sketch(f'world-{i+1}',rows,48,32,0,0,i,[(tx-1.4,ty-2.2,2.8,2.1,'#e8483f')],[way(rows,find(rows,'S')[0],p) for p in find(rows,'TXC')])
     G=L['ground']
-    recipe(f'world-{i+1}',f"{COPY}A travel map for a 16-bit role-playing adventure seen from high above at a slight angle, in {L['mood']}. All flat {G[0]} areas are winding open clearings of {G[1]}, with natural soft edges, and the {TRAIL[i]} line is {TRACK[i]} running along them: keep them exactly as wide, open, plain, empty and easy to see. Everything in {EDGE[i]} is {L['edge']}, thick and impossible to walk through. Bright blue areas are {L['water']}. The red box is {VILLAGE[i]}, filling the box. No characters, no other buildings, no signs, no grid lines, no text.",[f'art/src/world-{i+1}-block.png',MAPREF],map=[30,20,0,0])
+    recipe(f'world-{i+1}',f"{COPY}A travel map for a 16-bit role-playing adventure seen from high above at a slight angle, in {L['mood']}. All flat {G[0]} areas are winding open clearings of {G[1]}, with natural soft edges and a few tiny scattered details such as flowers, pebbles or tufts, and the {TRAIL[i]} line is {TRACK[i]} running along them: keep them exactly as wide, open, plain, empty and easy to see. Everything in {EDGE[i]} is {L['edge']}, thick and impossible to walk through. Bright blue areas are {L['water']}. The red box is {VILLAGE[i]}, filling the box. No characters, no other buildings, no signs, no grid lines, no text.",[f'art/src/world-{i+1}-block.png',MAPREF],map=[48,32,0,0])
 HOUSE=['cosy timber cottages','white beach huts with straw roofs and striped awnings','round treehouse cottages with leafy roofs','snowy log cabins with warm yellow windows','big striped travelling-fair tents with brass cogs']
 for i,rows in enumerate(M['TOWNS']):
     L=LAND[i]; boxes=[]
@@ -122,8 +129,8 @@ scene('end-dance','Use the references only for style and the look of the four se
 scene('end-home',f'Use the references only for style, place and characters. A story picture: the little harbour town now in full bright colour, and a rowboat arriving with {R}, {P}, a red-hatted gnome, a badger with red scarf, a small phoenix, a silver-braided elf, a tortoise monk and a wild-haired inventor all waving.',['art/src/harbor.png','art/src/title.png'])
 # ---- sprite sheets
 SHEET='Use the reference only for pixel style, outline and palette. A clean sprite sheet on a perfectly uniform pure bright magenta #FF00FF background with no ground shadows, no grid lines, no scene and no labels. Exactly {c} columns by {r} rows of equal cells, {n} separate sprites, landscape 3:2. Every sprite is centred in its own cell, fills at most 75 percent of it, never touches or crosses into a neighbour, and its whole silhouette is visible. Chunky crisp pixels. '
-def sheet(name,cols,rows,names,height,prompt,refs,**more):
-    recipe(name,SHEET.format(c=cols,r=rows,n=len([n for n in names if n!='-']))+prompt,refs,cols=cols,rows=rows,names=names,height=height,flat=[],colors=36,tol=92,specks=2,pocket=24,sheet=name+'.png',**more)
+def sheet(name,cols,rows,names,height,prompt,refs,tol=92,flat=(),**more):
+    recipe(name,SHEET.format(c=cols,r=rows,n=len([n for n in names if n!='-']))+prompt,refs,cols=cols,rows=rows,names=names,height=height,flat=list(flat),colors=36,tol=tol,specks=2,pocket=24,sheet=name+'.png',**more)
 TEAM=dict(
  rowan=('a boy with messy copper hair, green tunic and short blue cape',['a stubby wooden sword','Dawn Knight: a golden half helmet, round sun shield, bronze sword and white cape','Star Ranger: a long starry blue hooded cape, leaf green armour and slim silver sword','Storm Captain: gold trimmed blue armour, a big cloud-white cape, lightning symbol and glowing blue sword','Thunder King: a golden crown, gold trimmed red armour, thunderbolt symbol and glowing yellow sword']),
  posy=('a small girl with dark curls, round glasses, purple robe and a floppy purple hat too big for her',['a star wand','Fire Mage: orange hat and robe with flame trim and a flame-topped wand','Wind Mage: sky blue hat and robe with swirling scarf and feather wand','Comet Wizard: gold trimmed midnight blue robe, very tall hat with a glowing comet and comet staff','Moon Wizard: gold trimmed silver and violet robe, wide hat with a glowing crescent moon and moon staff']),
@@ -166,3 +173,41 @@ UI=['go','rest','bag','magic','strike','coin','chest','chest-open','apple','cake
 sheet('things',6,4,['ui-'+u for u in UI],{'default':22,'ui-chest':20,'ui-chest-open':22,'ui-coin':13,'ui-moon':11,'ui-rock':24,'ui-eyes':12,'ui-bubble':60,'ui-boom':46,'ui-xp':13,'ui-flag':28},'Twenty-four bold simple game icons. In reading order: a pair of winged walking boots with motion lines; a little campfire; an open brown travel bag; a sparkling purple spell book; crossed wooden swords; a gold coin with a star; a closed wooden treasure chest; the same chest open and glowing; a red apple; a round honey cake; a golden bell; a star-shaped wrapped candy; red running boots; a silver ring with a shield gem; a glowing pink heart-shaped berry; a small blue diamond gem; a red battle pennant on a pole; a golden sparkle burst; a small yellow crescent moon; a big round shimmering soap bubble; a pair of round glowing white eyes; one round grey boulder; a blue water splash; a cartoon orange and yellow puff burst.',['art/src/icons.png'])
 POWERS=['starburst','chop','dig','rekindle','arrows','shell','boom','heal','bolt','shield','crack','minus','lock','map','team','bubblebox']
 sheet('powers',4,4,['-' if u in('minus','lock','map') else 'pw-'+u for u in POWERS],{'default':22,'pw-shield':29,'pw-crack':29},'Sixteen bold simple game icons. In reading order: a bursting star; an axe splitting a rock; a badger paw digging dirt; a golden phoenix feather glowing; two crossing arrows; a green tortoise shell; a cabbage cannonball with puff; a pink heart with a plus-shaped sparkle; a yellow lightning bolt; a sturdy round grey metal shield; a blue ice crystal with glowing cracks; one plain thick dark navy horizontal minus bar; a golden padlock; a small rolled treasure map; three little friends side by side as simple busts; a plain white rounded speech bubble with a small tail at bottom left.',['art/src/icons.png'])
+# ---- 0.4.0: walking away from the viewer, special attacks, quest things and the sea
+SIZES=json.loads(subprocess.check_output(['node','--input-type=module','-e',"import {SHEET} from './art/atlas.js';console.log(JSON.stringify(Object.fromEntries(Object.entries(SHEET.sprites).map(([k,v])=>[k,v.at[3]]))))"]))
+CLOTH=dict(rowan='cape',posy='robe hem and long hair',thimble='tunic hem and hat tip',bristle='scarf tails and stubby tail',ember='long tail feathers',linnet='leaf cloak and long braid',moss='robe hem',crank='')
+for k,(who,looks) in TEAM.items():
+    each=' '.join(f"Column {i+1}: {l}." for i,l in enumerate(looks)); cloth=CLOTH[k]
+    move=(f"Row 1: LEFT foot lifted high behind showing its sole, right foot planted, body leaning slightly left, the {cloth} swishing clearly out to the LEFT. Row 2: the opposite step, RIGHT foot lifted high behind showing its sole, left foot planted, body leaning slightly right, the {cloth} swishing clearly out to the RIGHT." if k!='crank'
+          else "Row 1: the bathtub tank tilting slightly left with its left tread rolling forward and a small puff of dust at the left, the old man's wild hair blowing left. Row 2: tilting slightly right with its right tread rolling forward and a small puff of dust at the right, his hair blowing right.")
+    hold={'rowan':' The sword stays in his RIGHT hand, at the RIGHT side of the picture, in BOTH rows; it never changes hands.','posy':' The wand stays in her RIGHT hand, at the RIGHT side of the picture, in BOTH rows; it never changes hands.','crank':' The cannon stays at the RIGHT side of the tub in BOTH rows; it never changes sides.'}.get(k,'')
+    sheet('back-'+k,5,2,[f'{k}-{i}-{p}' for p in ('up1','up2') for i in range(5)],{f'{k}-{i}':SIZES.get(f'{k}-{i}-back',27) for i in range(5)},
+      f"The reference sheet shows this exact character: its third column is the character seen from BEHIND in five costumes, top to bottom. Draw those same five back views again, same proportions, colors and level of detail, now walking AWAY from the viewer.{hold} Tiny full-length big-headed map sprites, seen from directly behind, no face visible, the same size in every cell. {who}. {each} {move}",[f'art/src/walk-{k}.png'],tol=48 if k in('posy','bristle') else 92,flat=['thimble-4-up2'] if k=='thimble' else [])
+MOVES=dict(
+ thimble=('smash',('leap','slam'),'leaping high in the air, knees tucked, the huge axe raised far back over his head with both hands, beard and hat flying up','landing in a deep crouch, body bent forward, the huge axe swung all the way down with its blade buried in the ground in front of him at the right',(124,74)),
+ bristle=('dig',('dive','burst'),'diving head first straight down into a mound of brown earth: only his back half, hind legs and stubby tail stick up out of the flying dirt','bursting up out of a mound of brown earth with both paws punching high over his head, grinning, clods of dirt flying',(84,124)),
+ posy=('cast',('cast','bonk'),'casting a mighty spell: standing on tiptoe, her wand held straight up overhead glowing with a bright gold halo, robe and hair billowing upward','a plain close-up swing: hopping forward and bopping with her wand like a little club, wand arm stretched down to the right',(122,98)))
+for k,(name,poses,one,two,(h1,h2)) in MOVES.items():
+    who,looks=TEAM[k]; each=' '.join(f"Column {i+1}: {l}." for i,l in enumerate(looks))
+    sheet(f'{name}-{k}',5,2,[f'{k}-{i}-{p}' for p in poses for i in range(5)],{f'{k}-{i}-{p}':h for p,h in zip(poses,(h1,h2)) for i in range(5)},
+      f"The reference sheet shows this exact character in five costumes, left to right. Draw the same five costumes in two new action poses, large detailed battle sprites, facing RIGHT, the same body scale in every cell. {who}. {each} Row 1: {one}. Row 2: {two}.",[f'art/src/fight-{k}.png'],tol=92 if k=='thimble' else 48)
+FX=['dart','charge','star','burst','comet','blast','crack','wave','chunk','hole','mound','fountain','lightning','arrow','cabbage','leafboom']
+sheet('effects',4,4,['fx-'+f for f in FX],{'fx-dart':30,'fx-charge':60,'fx-star':26,'fx-burst':86,'fx-comet':84,'fx-blast':104,'fx-crack':22,'fx-wave':40,'fx-chunk':17,'fx-hole':20,'fx-mound':26,'fx-fountain':92,'fx-lightning':120,'fx-arrow':26,'fx-cabbage':26,'fx-leafboom':92},
+  'Sixteen bold bright attack effects for a side-view battle. No purple, pink or magenta anywhere. In reading order: a small golden star flying to the RIGHT with a sparkling yellow and pale blue tail behind it; a round glowing gold and pale blue magic circle of tiny swirling stars; one plump golden five-pointed star with a shine; a wide ring of golden and white stars exploding outward; a big blazing blue and gold comet falling diagonally down to the RIGHT with a long fiery tail at upper left; a huge round golden-white magical explosion with blue sparks; a long wide flat jagged dark crack in the ground with small stones along it; a wide low dome-shaped shock wave of tan dust and small rocks; one angular grey rock chunk; a dark round burrow hole in the ground with a rim of brown dirt, seen at a low angle; a rounded brown moving mound of dirt with little clods; a tall fountain of brown dirt and pebbles shooting straight up; one very tall jagged bright yellow and white lightning bolt; one glowing green arrow with a round tip pointing diagonally down to the RIGHT; a round green cabbage; a big puffy explosion of green cabbage leaves and white smoke.',['art/src/powers.png'])
+QUEST=['key','hammer','planks','lantern','cog']
+sheet('quest',5,4,['q-'+q for q in QUEST]+[f'q-{q}-shut' for q in QUEST]+[f'q-{q}-open' for q in QUEST]+['ui-dart','ui-comet','ui-shield','ui-feet','ui-anchor'],
+  {'default':22,**{f'q-{q}':24 for q in QUEST},'q-planks':18,**{f'q-{q}-shut':40 for q in QUEST},'q-planks-shut':28,**{f'q-{q}-open':40 for q in QUEST},'q-hammer-open':16,'q-planks-open':28,'q-lantern-open':14,'ui-shield':18,'ui-feet':18},
+  'Twenty bold clear game objects. No purple, pink or magenta anywhere. Row 1, five items: a big golden key with a flower-shaped handle; a mighty sledge hammer with a glowing blue steel head and wooden handle; a neat bundle of wooden planks tied with rope; a glowing golden lantern with a warm flame; a big shiny brass cog wheel. Row 2, five things that block a path, each seen from the front, chunky and as wide as it is tall: a closed wooden garden gate between two stone posts with a big golden padlock; one enormous round grey boulder with a faint crack; a broken wooden footbridge running left to right with its middle planks missing, seen from above at a slight angle; a tall wall of thick pale blue ice; a closed round-topped brass clockwork door between two dark stone posts with an empty cog-shaped hole in the middle. Row 3, the same five things opened, same size and view: the same gate standing wide open between its posts; a low flat scatter of small grey rubble; the same footbridge whole and mended; a flat shallow pale blue puddle of melted ice; the same clockwork door standing wide open between its posts, a cog fixed on it. Row 4, five icons: a small golden star with a speed trail; a blue and gold comet; a sturdy blue shield with a gold rim; a pair of brown walking boots seen from the side; a wooden signpost with a white anchor.',['art/src/things.png'],flat=['q-planks-open'])
+sheet('voyage',3,2,['ship','ship-moored','sprite-1','sprite-2','sprite-3','sprite-4'],{'ship':104,'ship-moored':44,'sprite-1':38,'sprite-2':38,'sprite-3':38,'sprite-4':38},
+  'Use the references for the characters. Six sprites. In reading order: a cheerful little wooden sailing boat seen from the side sailing to the RIGHT, one big cream sail with a painted golden star, carrying the copper-haired boy Rowan in green tunic and blue cape at the front pointing ahead and the small girl mage Posy with dark curls, round glasses and purple hat behind him; the same little sailing boat empty, moored, sail rolled up, smaller; then the four small season sprites, happy little flying children each flying to the RIGHT with arms out and a sparkling trail behind: spring made of green leaves and pink blossom; summer made of golden sunlight; fall made of orange and red leaves; winter made of pale blue snow.',['art/src/title.png','art/src/dance.png'],tol=48)
+SEA=[('a green spring meadow coast with pink blossom trees','a golden summer beach with palms and orange cliffs','a bright morning sky warming to noon blue'),
+     ('a golden summer beach with palms and orange cliffs','an autumn coast of red and orange maple woods','a noon blue sky turning into a golden orange sunset'),
+     ('an autumn coast of red and orange maple woods','a snowy winter coast with white firs and ice cliffs','an orange sunset turning into a violet starry night with gentle northern lights'),
+     ('a snowy winter coast with white firs and ice cliffs','a crooked tall plum-stone wizard tower on a rock, with flowers, sand, red leaves and snow all mixed around it','a violet starry night turning into a mysterious pink and gold dawn')]
+for n,(left,right,sky) in enumerate(SEA,1):
+    im=Image.new('RGB',(1536,1024),'black'); d=ImageDraw.Draw(im); d.rectangle([0,256,1535,480],fill='#8fc4ee'); d.rectangle([0,480,1535,767],fill='#2f7fd0'); d.ellipse([-260,360,300,600],fill=EDGE[n-1]); d.ellipse([1180,330,1800,600],fill=EDGE[n])
+    if not ONLY or f'sail-{n}' in ONLY: im.save(SRC/f'sail-{n}-block.png',optimize=True)
+    recipe(f'sail-{n}',f"The FIRST picture is the exact layout: a wide panorama between two solid black bars. Keep both black bars exactly where they are, pure flat black, and paint only the band between them, edge to edge. Use the second picture only for pixel style. A very wide sea voyage panorama for a storybook adventure, seen from the side. At the far left end: {left}. At the far right end: {right}. Between them a wide open sparkling sea with soft waves filling the lower half of the band, completely empty: no boats, no characters. The sky changes smoothly from left to right: {sky}. No text.",[f'art/src/sail-{n}-block.png','art/src/isle.png'],band=[256,512])
+# The three number levels a new game can have, and the sign for sharing out.
+sheet('levels',3,2,['lv-1','lv-2','lv-3','divide','pw-split','-'],{'lv-1':46,'lv-2':56,'lv-3':64,'divide':18,'pw-split':28},
+  'Five bold clear game objects and one empty cell. No purple, pink or magenta anywhere. In reading order: a tiny cheerful green sprout with two round leaves growing from a small mound of brown earth, short; a young round-topped green tree with a few red apples on a small mound of brown earth, medium height; a mighty old oak tree with a thick trunk, a huge full green crown and golden acorns on a mound of brown earth, tall and wide; a plain division sign made of one thick horizontal bar with one round dot above it and one round dot below it, solid dark navy blue; a round blue and silver shield divided into two halves by a wide golden zigzag line down its middle. The last cell is empty.',['art/src/things.png'],flat=['divide'])

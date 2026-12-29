@@ -1,0 +1,34 @@
+{
+ "cols": 5,
+ "rows": 2,
+ "names": [
+  "linnet-0-up1",
+  "linnet-1-up1",
+  "linnet-2-up1",
+  "linnet-3-up1",
+  "linnet-4-up1",
+  "linnet-0-up2",
+  "linnet-1-up2",
+  "linnet-2-up2",
+  "linnet-3-up2",
+  "linnet-4-up2"
+ ],
+ "height": {
+  "linnet-0": 29,
+  "linnet-1": 29,
+  "linnet-2": 30,
+  "linnet-3": 29,
+  "linnet-4": 29
+ },
+ "flat": [],
+ "colors": 36,
+ "tol": 92,
+ "specks": 2,
+ "pocket": 24,
+ "sheet": "back-linnet.png",
+ "refs": [
+  "art/src/walk-linnet.png"
+ ],
+ "prompt": "16-bit Sega Genesis fantasy adventure pixel art, rounded friendly characters, dark colored outlines, two or three shades per color, bright storybook colors, clear shapes. No text, nothing scary. Use the reference only for pixel style, outline and palette. A clean sprite sheet on a perfectly uniform pure bright magenta #FF00FF background with no ground shadows, no grid lines, no scene and no labels. Exactly 5 columns by 2 rows of equal cells, 10 separate sprites, landscape 3:2. Every sprite is centred in its own cell, fills at most 75 percent of it, never touches or crosses into a neighbour, and its whole silhouette is visible. Chunky crisp pixels. The reference sheet shows this exact character: its third column is the character seen from BEHIND in five costumes, top to bottom. Draw those same five back views again, same proportions, colors and level of detail, now walking AWAY from the viewer. Tiny full-length big-headed map sprites, seen from directly behind, no face visible, the same size in every cell. a tall slim elf with a long silver-blond braid, green leaf cloak and a curved bow with round-tipped arrows. Column 1: a simple green tunic. Column 2: Longbow: a very tall bow and a feathered green hat. Column 3: Quickbow: a short red bow, red scarf and light leather armour. Column 4: Storm Archer: gold trimmed blue armour, storm-cloud cloak and a glowing blue bow. Column 5: Moon Archer: gold trimmed white armour, night sky cloak and a glowing crescent moon bow. Row 1: LEFT foot lifted high behind showing its sole, right foot planted, body leaning slightly left, the leaf cloak and long braid swishing clearly out to the LEFT. Row 2: the opposite step, RIGHT foot lifted high behind showing its sole, left foot planted, body leaning slightly right, the leaf cloak and long braid swishing clearly out to the RIGHT.",
+ "model": "OpenAI gpt-image (built-in ImageGen)"
+}

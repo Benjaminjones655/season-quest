@@ -1,0 +1,34 @@
+{
+ "cols": 5,
+ "rows": 2,
+ "names": [
+  "posy-0-up1",
+  "posy-1-up1",
+  "posy-2-up1",
+  "posy-3-up1",
+  "posy-4-up1",
+  "posy-0-up2",
+  "posy-1-up2",
+  "posy-2-up2",
+  "posy-3-up2",
+  "posy-4-up2"
+ ],
+ "height": {
+  "posy-0": 26,
+  "posy-1": 26,
+  "posy-2": 26,
+  "posy-3": 26,
+  "posy-4": 26
+ },
+ "flat": [],
+ "colors": 36,
+ "tol": 48,
+ "specks": 2,
+ "pocket": 24,
+ "sheet": "back-posy.png",
+ "refs": [
+  "art/src/walk-posy.png"
+ ],
+ "prompt": "16-bit Sega Genesis fantasy adventure pixel art, rounded friendly characters, dark colored outlines, two or three shades per color, bright storybook colors, clear shapes. No text, nothing scary. Use the reference only for pixel style, outline and palette. A clean sprite sheet on a perfectly uniform pure bright magenta #FF00FF background with no ground shadows, no grid lines, no scene and no labels. Exactly 5 columns by 2 rows of equal cells, 10 separate sprites, landscape 3:2. Every sprite is centred in its own cell, fills at most 75 percent of it, never touches or crosses into a neighbour, and its whole silhouette is visible. Chunky crisp pixels. The reference sheet shows this exact character: its third column is the character seen from BEHIND in five costumes, top to bottom. Draw those same five back views again, same proportions, colors and level of detail, now walking AWAY from the viewer. The wand stays in her RIGHT hand, at the RIGHT side of the picture, in BOTH rows; it never changes hands. Tiny full-length big-headed map sprites, seen from directly behind, no face visible, the same size in every cell. a small girl with dark curls, round glasses, purple robe and a floppy purple hat too big for her. Column 1: a star wand. Column 2: Fire Mage: orange hat and robe with flame trim and a flame-topped wand. Column 3: Wind Mage: sky blue hat and robe with swirling scarf and feather wand. Column 4: Comet Wizard: gold trimmed midnight blue robe, very tall hat with a glowing comet and comet staff. Column 5: Moon Wizard: gold trimmed silver and violet robe, wide hat with a glowing crescent moon and moon staff. Row 1: LEFT foot lifted high behind showing its sole, right foot planted, body leaning slightly left, the robe hem and long hair swishing clearly out to the LEFT. Row 2: the opposite step, RIGHT foot lifted high behind showing its sole, left foot planted, body leaning slightly right, the robe hem and long hair swishing clearly out to the RIGHT.",
+ "model": "OpenAI gpt-image (built-in ImageGen)"
+}

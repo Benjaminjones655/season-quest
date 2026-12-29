@@ -8,6 +8,6 @@ canvas = [360, 240]
 # Leave a line out rather than guess it.
 [listing]
 tagline = "Lead a growing team across four stuck seasons and free the season sprites."
-teaches = "Adding, taking away and multiplying small numbers"
+teaches = "Adding, taking away, multiplying and dividing, with an easy, medium or hard start"
 # ages = "3-5"
 # added = "2026-11-22"

@@ -1,0 +1,39 @@
+{
+ "cols": 5,
+ "rows": 2,
+ "names": [
+  "thimble-0-leap",
+  "thimble-1-leap",
+  "thimble-2-leap",
+  "thimble-3-leap",
+  "thimble-4-leap",
+  "thimble-0-slam",
+  "thimble-1-slam",
+  "thimble-2-slam",
+  "thimble-3-slam",
+  "thimble-4-slam"
+ ],
+ "height": {
+  "thimble-0-leap": 124,
+  "thimble-1-leap": 124,
+  "thimble-2-leap": 124,
+  "thimble-3-leap": 124,
+  "thimble-4-leap": 124,
+  "thimble-0-slam": 74,
+  "thimble-1-slam": 74,
+  "thimble-2-slam": 74,
+  "thimble-3-slam": 74,
+  "thimble-4-slam": 74
+ },
+ "flat": [],
+ "colors": 36,
+ "tol": 92,
+ "specks": 2,
+ "pocket": 24,
+ "sheet": "smash-thimble.png",
+ "refs": [
+  "art/src/fight-thimble.png"
+ ],
+ "prompt": "16-bit Sega Genesis fantasy adventure pixel art, rounded friendly characters, dark colored outlines, two or three shades per color, bright storybook colors, clear shapes. No text, nothing scary. Use the reference only for pixel style, outline and palette. A clean sprite sheet on a perfectly uniform pure bright magenta #FF00FF background with no ground shadows, no grid lines, no scene and no labels. Exactly 5 columns by 2 rows of equal cells, 10 separate sprites, landscape 3:2. Every sprite is centred in its own cell, fills at most 75 percent of it, never touches or crosses into a neighbour, and its whole silhouette is visible. Chunky crisp pixels. The reference sheet shows this exact character in five costumes, left to right. Draw the same five costumes in two new action poses, large detailed battle sprites, facing RIGHT, the same body scale in every cell. a tiny gnome with a tall red hat, white beard to his knees and an axe twice his size with a big rounded blade. Column 1: a simple brown tunic. Column 2: Axe Master: steel shoulder plates and a double-bladed rounded axe. Column 3: Ironboots: huge iron boots and an iron-banded hat. Column 4: Oak Lord: gold trimmed bark armour, oak leaf crown on his red hat and a glowing green axe. Column 5: Mountain King: gold trimmed grey stone armour, crystal crown on his red hat and a glowing blue axe. Row 1: leaping high in the air, knees tucked, the huge axe raised far back over his head with both hands, beard and hat flying up. Row 2: landing in a deep crouch, body bent forward, the huge axe swung all the way down with its blade buried in the ground in front of him at the right.",
+ "model": "OpenAI gpt-image (built-in ImageGen)"
+}

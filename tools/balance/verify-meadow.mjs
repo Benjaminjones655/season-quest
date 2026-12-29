@@ -4,7 +4,7 @@
 // The two monsters have identical movement. Neither can harm Rowan here.
 import assert from 'node:assert/strict'
 import { CONTENT, ROWAN, MUDLUMP } from '../../src/content.js'
-import { flood, approach, distance, cost } from '../../src/field.js'
+import { flood, approach, distance, cost } from '../../src/layout.js'
 
 const cells = Array.from(CONTENT[0].rows.join(''), (_, p) => p).filter(p => Number.isFinite(cost(p)))
 // Sum the costs of the interior cells of a cheapest path. This measure is

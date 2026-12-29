@@ -1,0 +1,47 @@
+{
+ "cols": 6,
+ "rows": 4,
+ "names": [
+  "-",
+  "-",
+  "-",
+  "-",
+  "m-power",
+  "-",
+  "-",
+  "-",
+  "-",
+  "-",
+  "-",
+  "-",
+  "-",
+  "-",
+  "-",
+  "-",
+  "-",
+  "-",
+  "-",
+  "-",
+  "-",
+  "-",
+  "-",
+  "-"
+ ],
+ "height": {
+  "m-power": 13
+ },
+ "flat": [
+  "ui-chest",
+  "ui-chest-open"
+ ],
+ "colors": 14,
+ "tol": 92,
+ "specks": 2,
+ "pocket": 24,
+ "sheet": "things.png",
+ "refs": [
+  "art/src/icons.png"
+ ],
+ "prompt": "16-bit Sega Genesis fantasy adventure pixel art, rounded friendly characters, dark colored outlines, two or three shades per color, bright storybook colors, clear shapes. No text, nothing scary. Use the reference only for pixel style, outline and palette. A clean sprite sheet on a perfectly uniform pure bright magenta #FF00FF background with no ground shadows, no grid lines, no scene and no labels. Exactly 6 columns by 4 rows of equal cells, 24 separate sprites, landscape 3:2. Every sprite is centred in its own cell, fills at most 75 percent of it, never touches or crosses into a neighbour, and its whole silhouette is visible. Chunky crisp pixels. Twenty-four bold simple game icons. In reading order: a pair of winged walking boots with motion lines; a little campfire; an open brown travel bag; a sparkling purple spell book; crossed wooden swords; a gold coin with a star; a closed wooden treasure chest; the same chest open and glowing; a red apple; a round honey cake; a golden bell; a star-shaped wrapped candy; red running boots; a silver ring with a shield gem; a glowing pink heart-shaped berry; a small blue diamond gem; a red battle pennant on a pole; a golden sparkle burst; a small yellow crescent moon; a big round shimmering soap bubble; a pair of round glowing white eyes; one round grey boulder; a blue water splash; a cartoon orange and yellow puff burst.",
+ "model": "OpenAI gpt-image (built-in ImageGen)"
+}

@@ -1,0 +1,39 @@
+{
+ "cols": 5,
+ "rows": 2,
+ "names": [
+  "posy-0-cast",
+  "posy-1-cast",
+  "posy-2-cast",
+  "posy-3-cast",
+  "posy-4-cast",
+  "posy-0-bonk",
+  "posy-1-bonk",
+  "posy-2-bonk",
+  "posy-3-bonk",
+  "posy-4-bonk"
+ ],
+ "height": {
+  "posy-0-cast": 122,
+  "posy-1-cast": 122,
+  "posy-2-cast": 122,
+  "posy-3-cast": 122,
+  "posy-4-cast": 122,
+  "posy-0-bonk": 98,
+  "posy-1-bonk": 98,
+  "posy-2-bonk": 98,
+  "posy-3-bonk": 98,
+  "posy-4-bonk": 98
+ },
+ "flat": [],
+ "colors": 36,
+ "tol": 48,
+ "specks": 2,
+ "pocket": 24,
+ "sheet": "cast-posy.png",
+ "refs": [
+  "art/src/fight-posy.png"
+ ],
+ "prompt": "16-bit Sega Genesis fantasy adventure pixel art, rounded friendly characters, dark colored outlines, two or three shades per color, bright storybook colors, clear shapes. No text, nothing scary. Use the reference only for pixel style, outline and palette. A clean sprite sheet on a perfectly uniform pure bright magenta #FF00FF background with no ground shadows, no grid lines, no scene and no labels. Exactly 5 columns by 2 rows of equal cells, 10 separate sprites, landscape 3:2. Every sprite is centred in its own cell, fills at most 75 percent of it, never touches or crosses into a neighbour, and its whole silhouette is visible. Chunky crisp pixels. The reference sheet shows this exact character in five costumes, left to right. Draw the same five costumes in two new action poses, large detailed battle sprites, facing RIGHT, the same body scale in every cell. a small girl with dark curls, round glasses, purple robe and a floppy purple hat too big for her. Column 1: a star wand. Column 2: Fire Mage: orange hat and robe with flame trim and a flame-topped wand. Column 3: Wind Mage: sky blue hat and robe with swirling scarf and feather wand. Column 4: Comet Wizard: gold trimmed midnight blue robe, very tall hat with a glowing comet and comet staff. Column 5: Moon Wizard: gold trimmed silver and violet robe, wide hat with a glowing crescent moon and moon staff. Row 1: casting a mighty spell: standing on tiptoe, her wand held straight up overhead glowing with a bright gold halo, robe and hair billowing upward. Row 2: a plain close-up swing: hopping forward and bopping with her wand like a little club, wand arm stretched down to the right.",
+ "model": "OpenAI gpt-image (built-in ImageGen)"
+}
