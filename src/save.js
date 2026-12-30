@@ -251,7 +251,8 @@ export function heading (s) {
 }
 
 // ---- two players together
-// What a friend needs to join a battle: only the battle, the team and the bag, cut into pieces small enough to send.
+// What a guest needs: on the road the owner's game, in a battle only the battle, the team and the bag. It is cut into
+// pieces small enough to send. The player's name and their other games are never sent.
 export const PIECE = 330
 const ordered = v => Array.isArray(v) ? v.map(ordered) : v && typeof v === 'object' ? Object.fromEntries(Object.keys(v).sort().map(k => [k, ordered(v[k])])) : v
 // One number for how a battle stands, so two Cubbies can tell that they still agree. Both must be on the same version.
@@ -262,8 +263,7 @@ export function standing (s) {
   return h >>> 0
 }
 export function parcel (s) {
-  const { start, ...battle } = s.battle
-  const text = JSON.stringify({ v: SAVE_VERSION, begun: true, won: s.won, level: s.level, land: s.land, wilds: s.wilds, team: s.team, bag: s.bag, asked: s.asked, battle }).replaceAll('"', "'")
+  const text = JSON.stringify(s.battle ? { v: SAVE_VERSION, begun: true, won: s.won, level: s.level, land: s.land, wilds: s.wilds, coins: s.coins, found: s.found, opened: s.opened, team: s.team, bag: s.bag, asked: s.asked, battle: s.battle } : s).replaceAll('"', "'")
   return Array.from({ length: Math.ceil(text.length / PIECE) }, (_, i) => text.slice(i * PIECE, (i + 1) * PIECE))
 }
 export function unparcel (pieces, hash) { // null unless every part of it makes sense and it is the very same battle
@@ -271,4 +271,10 @@ export function unparcel (pieces, hash) { // null unless every part of it makes 
     const s = repair(JSON.parse(pieces.join('').replaceAll("'", '"')))
     return s.battle && standing(s) === hash ? Object.assign(s, { scene: null, spoils: null, begun: true }) : null
   } catch (_) { return null }
+}
+export const worldOf = s => ({ v: SAVE_VERSION, ...gameOf(s) })
+export function worldFrom (pieces) { try { const raw = JSON.parse(pieces.join('').replaceAll("'", '"')); return raw?.v === SAVE_VERSION && !raw.battle ? repair(raw) : null } catch (_) { return null } }
+export function nextTo (s) { // a free square beside the hero, for the friend who walks along
+  const free = p => !solid(s, p) && !doorAt(s, p) && !wildAt(s, p) && !carrierAt(s, p) && !storyAt(s, p)
+  return beside(placeOf(s), s.at).find(free) ?? s.at
 }

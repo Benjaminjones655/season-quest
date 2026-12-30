@@ -2,9 +2,9 @@ import { CONTENT, STORY, HINTS, GOODS, SNACKS, QUEST, CHESTS, CARRY, GROW, LINES
 import { step as stepTo, trace } from './layout.js'
 import { rangeOf, bops, startBattle, fieldOf, lights, stats, member, mover, living, look, spellsOf, spellTargets, strikeTargets, magicTargets, canHit, aiming, usesLeft, TIMING, goodUsable, goodTargets, approach, nextTurn, ask, solve, choices, land as landHit, smash, support, useGood, gain, cancelTarget, wake, ASKS, nextGear, canPromote } from './battle.js'
 import { rng } from '../kit/rng.js'
-import { repair, standing, parcel, unparcel, join, scenePages, games, openGame, dropGame, SLOTS, NAME, placeOf, wildAt, chestAt, chestIndex, storyAt, folkAt, solid, doorAt, mark, square, spots, carrierAt, shutAt, questItem, canOpen, inBag } from './save.js'
+import { repair, standing, parcel, unparcel, worldOf, worldFrom, nextTo, join, scenePages, games, openGame, dropGame, SLOTS, NAME, placeOf, wildAt, chestAt, chestIndex, storyAt, folkAt, solid, doorAt, mark, square, spots, carrierAt, shutAt, questItem, canOpen, inBag } from './save.js'
 export { newSave, repair, SAVE_VERSION } from './save.js'
-export const VERSION = '0.7.0'
+export const VERSION = '0.8.0'
 
 const copy = value => JSON.parse(JSON.stringify(value))
 export const PACE = 140 // ms to walk one square
@@ -15,7 +15,7 @@ const closes = n => n > 0 && CONTENT[n]?.land !== CONTENT[n - 1].land
 // The page after a battle, one friend at a time: when the bar starts and stops filling, and when the next friend steps up (ms).
 export const TALLY = { from: 350, full: 1450, next: 3800 }
 // Two players: how often things are sent, how fast a friend's buttons are played back, and how long a quiet friend is waited for (ms).
-export const DUO = { at: 700, send: 350, beat: 140, think: 420, wait: 30000, again: 8000, join: 25000, gone: 5000 }
+export const DUO = { at: 700, send: 350, beat: 140, think: 420, wait: 30000, again: 8000, stand: 5000, gone: 5000 }
 const FIGHT = ['walk', 'menu', 'spell', 'bag', 'target', 'question']
 const KEYS = { u: 'up', d: 'down', l: 'left', r: 'right', a: 'a', b: 'b' }
 export const FACES = ['girl', 'boy', 'fisher', 'smith', 'grocer', 'priest', 'grandma', 'elder', 'tinker', 'woodcutter', 'innkeeper', 'posy', 'linnet', 'thimble', 'bristle', 'moss'] // a saved friend's portrait, by their place in the list
@@ -36,7 +36,7 @@ export function createRules (kit) {
   let atSea = false // the boat is crossing right now, behind the kit's title screen
   let bed = null; let hush = null // the tune for this screen, and when the narrator will be done
   const now = () => kit.clock.now
-  let visit = null // a friend's battle being played here. It lives only in memory: this player's own save is not touched
+  let visit = null // the friend's game this player is a guest in. It lives only in memory: this player's own save is not touched
   let party = null // a battle two are fighting together
   let remote = false; let wrote = false // whose button is being played, and whether it changed anything
   const live = () => visit || kit.save
@@ -49,7 +49,7 @@ export function createRules (kit) {
   const tune = (name, line) => { bed = name; hush = null; if (line in LINES) speak(line); else kit.track(name) }
   function store (s, button) {
     wrote = true
-    if (visit) { visit = copy(s); if (!s.battle && s.spoils) reward(s.spoils); return true }
+    if (visit) { visit = copy(s); return true }
     if (kit.commit(save => { for (const k of Object.keys(save)) delete save[k]; Object.assign(save, copy(s)) })) return true
     nope(button); return false
   }
@@ -57,10 +57,9 @@ export function createRules (kit) {
 
   // Look at the save and show the screen it describes.
   function show (more = {}) {
-    if (visit && !visit.battle) { visit = null; party = null; g.bye = null }
     const s = copy(live())
     const old = g.mode
-    Object.assign(g, { s, v: s.battle, since: now(), anim: null, guard: 0, heard: null, secret: null, overview: false, walk: null, shop: null, talk: null, team: null, prize: null, bump: null, opening: null, lit: [], pass: [], range: [], targets: [], menu: null }, more)
+    Object.assign(g, { s, v: s.battle, since: now(), anim: null, guard: 0, heard: null, secret: null, overview: false, walk: null, shop: null, talk: null, team: null, prize: null, bump: null, opening: null, wait: null, lit: [], pass: [], range: [], targets: [], menu: null }, more)
     g.duo = null; g.row = s.battle?.n && !s.spoils && !visit ? CONTENT[s.battle.n - 1].id : null
     g.ended = closes(s.spoils?.n || 0)
     if (s.spoils) { g.mode = 'spoils'; g.tally = { index: 0, since: now(), rang: false }; tune('town'); if (old !== 'spoils') kit.sound('level'); return }
@@ -237,14 +236,6 @@ export function createRules (kit) {
       if (!link.invite(c.id)) return nope(button)
       f.id = c.id; f.view = 'wait'
     },
-    invite (button) { // your friend has found a battle: will you join in?
-      const y = g.invite
-      if (button === 'left' || button === 'right') { if (y.yes === (button === 'left')) return nope(button); y.yes = !y.yes; return }
-      if (button !== 'a' && button !== 'b') return nope(button)
-      if (button === 'b' || !y.yes) { g.invite = null; g.mode = 'roam'; g.since = now(); return }
-      kit.sound('level'); g.mode = 'joining'; g.since = now(); post({ t: 'join', i: g.pal.fight.i })
-    },
-    joining (button) { if (button !== 'b') return nope(button); post({ t: 'bye' }); parts = null; g.invite = null; g.mode = 'roam' },
     name (button, s) { // seven letters across; after Z come rub out and done
       const n = g.naming; const cells = LETTERS.length + 2; const rub = LETTERS.length
       const by = { left: -1, right: 1, up: -7, down: 7 }[button]
@@ -325,7 +316,6 @@ export function createRules (kit) {
       if (button === 'b') return openBag('team')
       if (button === 'a') {
         const p = stepTo(placeOf(s), s.at, s.face)
-        if (g.pal?.fight && near(s) && p === g.pal.at) return invite() // changed your mind? the friend can be asked
         if (p !== null && touch(s, p)) return
         kit.sound('hop'); g.hop = now(); g.wave = true; return
       }
@@ -498,7 +488,7 @@ export function createRules (kit) {
       if (button === 'a') return g.guard > 1e-6 ? nope(button, true) : answer(s)
       if (button === 'b' && q.tiles.length === 3 && !q.second) { cancelTarget(b); b.phase = 'menu'; b.pick = 0; if (store(s, button)) show(); return }
       if (button === 'up') { // hear it again, with dots to count
-        if (s.level) { if (g.heard) return nope(button, true); kit.sound('hop'); g.heard = now(); return } // bigger numbers are not read out, only shown
+        if (s.level) return nope(button, true) // bigger numbers are not read out: the blocks are already there
         if (hush !== null || !(sumLine(q) in LINES)) return nope(button, true); speak(sumLine(q)); g.heard = now(); return
       }
       const by = button === 'left' ? -1 : button === 'right' ? 1 : 0
@@ -565,7 +555,7 @@ export function createRules (kit) {
   function touch (s, p) { // things that are used by walking into them or pressing A
     if (chestAt(s, p)) {
       const gift = CHESTS[s.land - 1][chestIndex(s, p)] || { coins: 10 }
-      s.chests.push(mark(s, p))
+      s.chests.push(mark(s, p)); if (visit) post({ t: 'use', p, l: s.land }) // a guest's find goes into the owner's bag
       if (gift.coins) s.coins += gift.coins
       if (gift.good) s.bag[gift.good] = Math.min(CARRY, s.bag[gift.good] + gift.n)
       if (gift.berry) s.bag.berry = Math.min(CARRY, s.bag.berry + gift.berry)
@@ -573,7 +563,7 @@ export function createRules (kit) {
       show({ prize: gift }); g.mode = 'prize'; kit.sound('level'); speak('treasure'); return true
     }
     if (shutAt(s, p)) {
-      if (questItem(s)?.land === s.land) { openBag('bag'); return true }
+      if (questItem(s)?.land === s.land) { if (visit) nope('a'); else openBag('bag'); return true }
       const strong = s.land === 2 // the dwarf has a go at the boulder first
       g.bump = { at: p, start: now(), strong }; g.talk = { who: strong ? 'thimble' : 'posy', shows: null, lost: s.land }; g.mode = 'talk'; g.since = now(); kit.sound(strong ? 'hit' : 'bonk'); speak(strong ? 'rock' : 'need'); return true
     }
@@ -583,18 +573,24 @@ export function createRules (kit) {
   }
   function stride (button) {
     const s = g.s; const p = stepTo(placeOf(s), s.at, button); s.face = button
+    if (visit && p !== null && doorAt(s, p)) return nope(button) // Rowan leads the way through doors and onto boats
     if (solid(s, p)) { if (p === null || !touch(copy(s), p)) nope(button, true); return }
     g.walk = { from: s.at, to: p, start: now(), dir: button }
   }
+  function meet (s, dir) { // the monsters on this square, if any: a story battle or one on the road
+    const n = storyAt(s, s.at); const wild = wildAt(s, s.at)
+    if (n) { s.scene = { id: 'before', n, page: 0 }; if (store(s, dir)) { kit.fence(); show() } return true }
+    if (!wild && !carrierAt(s, s.at)) return false
+    startBattle(s, 0, kit.random, wild ? 0 : s.land)
+    if (store(s, dir)) { kit.sound('rustle'); kit.fence(); show() }
+    return true
+  }
   function arrive () {
     const { to, dir, next } = g.walk; const s = copy(g.s); s.at = to; s.face = dir; g.s = s; g.walk = null; g.feet = !g.feet
-    const door = doorAt(s, to); const wild = wildAt(s, to); const n = storyAt(s, to)
-    if (n) { s.scene = { id: 'before', n, page: 0 }; if (store(s, dir)) { kit.fence(); show() } return }
-    if (wild || carrierAt(s, to)) {
-      startBattle(s, 0, kit.random, wild ? 0 : s.land)
-      if (store(s, dir)) { kit.sound('rustle'); kit.fence(); show() }
-      return
-    }
+    const door = visit ? null : doorAt(s, to); const wild = wildAt(s, to); const n = storyAt(s, to)
+    if (visit) { // Posy has walked into something: Rowan's Cubby sees where she stands, and starts the battle for both
+      if (n || wild || carrierAt(s, to)) { g.wait = now(); sent = 0; kit.sound('rustle'); return store(g.s, dir) }
+    } else if (meet(s, dir)) return
     if (door === 'town') { s.place = 'town'; s.at = spots(placeOf(s), 'E')[0]; s.face = 'up'; s.cleared = s.cleared.filter(k => !k.startsWith(s.land + ':')); if (store(s, dir)) { kit.fence(); show() } return }
     if (door === 'gate') { s.place = 'world'; s.at = square(s.land, 'T'); s.face = 'down'; if (store(s, dir)) { kit.fence(); show() } return }
     if (door === 'onward' && s.land < 5) return sail(s, dir, 1)
@@ -613,17 +609,19 @@ export function createRules (kit) {
   }
 
   // ---- two players together
-  // Both Cubbies play the same battle by the same rules, and only the buttons of whoever has the turn are sent across.
-  // The Cubby whose battle it is has the last word: if the two ever differ, it sends the whole battle again.
+  // The one who gave the ticket or sent the invitation is the owner (0): both play in the owner's saved game. The owner
+  // walks as Rowan and the guest (1) as Posy, and either of them can walk into a battle. Only the owner's save changes.
+  // On the road the owner's game is sent across whenever it changes. In a battle both Cubbies follow the same rules, and
+  // only the buttons of whoever has the turn are sent. If the two ever differ, the owner sends the whole battle again.
   let link = null; let dialled = false; let asking = 0 // the open line to the other Cubby
   let out = []; let mail = []; let parts = null // messages to send and to read, and a battle arriving in pieces
-  let fights = 0; let era = 0; let told = ''; let sent = 0; let trail = []; let tried = 0
+  let news = null; let finds = []; let era = 0; let told = ''; let shown = ''; let page = 0; let sent = 0; let trail = []; let tried = 0
   const near = s => g.pal && g.pal.land === s.land && g.pal.place === s.place
   const post = m => { if (out.length < 200) out.push(m) }
   function hangUp () {
-    asking++; link = null; visit = null; party = null; parts = null; out = []; mail = []; told = ''; trail = []
+    asking++; link = null; visit = null; party = null; parts = null; out = []; mail = []; told = ''; shown = ''; trail = []; news = null; finds = []
     if (dialled) { dialled = false; kit.multiplayer?.close() }
-    if (g) Object.assign(g, { pal: null, duo: null, bye: null, invite: null, come: false, fighting: false })
+    if (g) Object.assign(g, { pal: null, duo: null, bye: null, come: false, wait: null })
   }
   function friends () {
     front('friends', { friends: { view: g.pal ? 'linked' : 'opening', cards: [], at: 0, id: null, code: null, digit: 0, yes: false, slow: now() } })
@@ -640,42 +638,45 @@ export function createRules (kit) {
       on('invite', c => { if (g.mode === 'friends' && (f.view === 'list' || f.view === 'type')) askedBy(c) })
       on('message', m => { if (mail.length < 400) mail.push(m) })
       on('connected', ({ friend, asHost }) => {
-        g.pal = { slot: friend.slot, me: asHost ? 0 : 1, on: true, same: null, land: 0, place: 'world', at: 0, face: 'down', look: 0, busy: false, walk: null, path: [], fight: null, no: 0 }
-        told = ''; post({ t: 'hi', v: VERSION }); kit.sound('level')
-        if (g.mode === 'friends') list(kit.save.slot, 'game')
+        g.pal = { slot: friend.slot, me: asHost ? 0 : 1, on: true, same: null, land: 0, place: 'world', at: 0, face: 'down', look: 0, busy: false, walk: null, path: [] }
+        told = ''; shown = ''; post({ t: 'hi', v: VERSION }); kit.sound('level')
+        if (guest()) front('guest'); else if (g.mode === 'friends') list(kit.save.slot, 'game')
       })
-      on('status', v => { if (g.pal) g.pal.on = v === 'online' })
+      on('status', v => { if (!g.pal) return; const on = v === 'online'; if (on && !g.pal.on) { told = ''; shown = ''; if (party && !visit) g.come = true } g.pal.on = on }) // back again: say everything once more
       on('declined', () => { if (g.mode === 'friends') kit.sound('nope') })
       on('ended', () => { if (g.pal) return lost(); if (g.mode === 'friends' && !['asked', 'type'].includes(f.view)) { roster(); g.nope = now(); kit.sound('nope') } })
     }).catch(fail)
   }
   const roster = () => { if (g.friends) Object.assign(g.friends, { view: 'list', id: null, code: null, yes: false }) }
   const askedBy = c => { Object.assign(g.friends, { view: 'asked', id: c.id, yes: true }); kit.sound('hop') }
-  function lost () { // the friend has gone. Whoever's battle it is carries on alone; a visitor goes back to their own road
-    const was = !!visit; const together = !!party; const waiting = g.mode === 'invite' || g.mode === 'joining'
+  const guest = () => g.pal?.me === 1
+  function lost () { // the friend has gone. The owner plays on alone; a guest goes back to their own saved games
+    const was = guest(); const together = !!party
     hangUp(); g.parted = now()
-    if (was) { kit.scenes.clear(); steps = []; kit.fence(); show() } else if (together) alone(); else if (waiting) g.mode = 'roam'
+    if (was) leave(); else if (together) alone(); else if (g.mode === 'friends') list(kit.save.slot, 'game')
   }
   function alone () { party = null; if (g.duo) g.duo = null }
-  function home () { // back from a friend's battle
-    if (!visit) return
-    visit = null; party = null; g.bye = null; kit.scenes.clear(); steps = []; kit.fence(); show()
-  }
-  function invite () { if (g.s) store(g.s, 'a'); g.invite = { yes: true, i: g.pal.fight.i }; g.pal.no = g.pal.fight.i; g.mode = 'invite'; g.since = now(); kit.sound('level') }
-  // The helper's share, in their own game: the coins, and experience for their own team, as from a battle on their own road.
-  function reward (won) {
-    kit.commit(save => {
-      const team = save.team.map(m => ({ id: m.id, lv: m.lv, xp: m.xp })); const land = CONTENT[Math.min(save.won, CONTENT.length - 1)].land
-      for (const m of save.team) gain(save, m.id, (won.n ? GROW.story : GROW.wild) * GROW.land[land - 1])
-      save.coins += won.coins; save.spoils = { n: 0, coins: won.coins, items: {}, team }
-    })
+  function leave () { kit.scenes.clear(); steps = []; kit.fence(); list(kit.save.slot, 'game') }
+  // A guest's picture of the owner's game, brought up to date.
+  function visiting (w) {
+    const s = g.s; const walking = !!visit && !visit.battle && ['roam', 'talk', 'prize'].includes(g.mode) && s.land === w.land && s.place === w.place
+    const page = x => JSON.stringify([x.scene, x.spoils]); const same = visit && !visit.battle && page(visit) === page(w)
+    if (party) { flush(); party = null }
+    const stay = walking && !solid(w, s.at); visit = { ...w, at: stay ? s.at : nextTo(w), face: stay ? s.face : w.face }
+    if (same && (stay || g.mode === 'story' || g.mode === 'spoils')) { g.s = copy(visit); return }
+    kit.scenes.clear(); steps = []; kit.fence(); show()
   }
   const place = b => b ? b.round + ':' + b.turn : ''
+  // Rowan's turns are the owner's and Posy's the guest's, as on the road; the other friends' turns go back and forth.
+  function turnOf (b, last) {
+    const u = mover(b); const up = id => b.units.some(x => x.id === id && x.hp > 0)
+    return u && up('rowan') && up('posy') && ['rowan', 'posy'].includes(u.id) ? Number(u.id === 'posy') : 1 - last
+  }
   function together (who, seed, n) { return { me: g.pal.me, who, seed, era: n, count: 0, key: place(live().battle), log: '', since: now(), queue: [], beat: 0, heard: now(), wait: DUO.wait, roll: rng(seed) } }
   function share (who) { // send the battle across, as it would come back from the save
     const s = repair(copy(kit.save)); if (!s.battle || !store(s, 'a')) return
     const seed = Math.floor(kit.random() * 1e9); const wait = party?.wait
-    out = out.filter(m => m.t !== 'p' && m.t !== 's'); era++
+    out = out.filter(m => !['p', 's', 'w'].includes(m.t)); era++
     party = together(who, seed, era); if (wait) party.wait = wait
     const list = parcel(kit.save); const h = standing(kit.save)
     list.forEach((d, i) => post({ t: 's', e: era, i, n: list.length, w: who, r: seed, h, d }))
@@ -686,23 +687,23 @@ export function createRules (kit) {
     PRESS[g.mode](button, copy(g.s))
     if (!wrote || !party) return false
     party.count++; const b = live().battle; const key = place(b)
-    if (key !== party.key) { party.key = key; if (b) party.who = 1 - party.who; party.heard = now() }
+    if (key !== party.key) { party.key = key; if (b) party.who = turnOf(b, party.who); party.heard = now() }
     return true
   }
   function flush () { // what this player pressed, and how the battle stands after it
     if (!party?.log) return
     post({ t: 'p', e: party.era, i: party.count - party.log.length, k: party.log, h: standing(live()) }); party.log = ''; party.since = now()
   }
-  function byeBye (button) { // a visitor asked to leave: really?
+  function byeBye (button) { // a guest asked to leave: really?
     if (button === 'left' || button === 'right') { if (g.bye.yes === (button === 'right')) return nope(button); g.bye.yes = !g.bye.yes; return }
     if (button !== 'a' && button !== 'b') return nope(button)
-    const go = button === 'a' && g.bye.yes; g.bye = null; if (go) { post({ t: 'bye' }); home() }
+    const go = button === 'a' && g.bye.yes; g.bye = null; if (go) { hangUp(); leave() }
   }
   function mine (button) { // a press here, in a battle played together
     if (party.who !== party.me) {
       if (button === 'b' && visit) { g.bye = { yes: false }; return }
       if (button !== 'a' || visit || !g.duo?.late) return nope(button)
-      if (!g.pal.on) { out = out.filter(m => m.t !== 'p' && m.t !== 's'); post({ t: 'solo' }); alone(); return show() } // the line is down: carry on alone
+      if (!g.pal.on) { out = out.filter(m => m.t !== 'p' && m.t !== 's'); alone(); return show() } // the line is down: carry on alone
       party.wait = DUO.again; kit.sound('hop'); return share(party.me)
     }
     if (g.mode !== 'question' || (button === 'a' && g.guard <= 0)) quiet()
@@ -712,7 +713,7 @@ export function createRules (kit) {
   const whole = (n, low, high) => Number.isSafeInteger(n) && n >= low && n <= high
   function read (m) { // anything that does not make sense is left alone
     const pal = g.pal; if (!pal || !m || typeof m !== 'object') return
-    if (m.t === 'hi') { pal.same = m.v === VERSION; return }
+    if (m.t === 'hi') { pal.same = m.v === VERSION; if (!pal.same) { hangUp(); front('friends', { friends: { view: 'broken', cards: [], at: 0, id: null, code: null, digit: 0, yes: false, slow: now() } }) } return } // two versions cannot play together
     if (m.t === 'at') {
       if (!whole(m.l, 1, 5) || !['world', 'town'].includes(m.w)) return
       const f = placeOf({ place: m.w, land: m.l }); const ok = p => whole(p, 0, f.w * f.h - 1)
@@ -725,27 +726,31 @@ export function createRules (kit) {
       if (!pal.walk && !pal.path.length) pal.face = m.f
       return
     }
-    if (m.t === 'fight') { if (pal.same && whole(m.i, 1, 1e9) && whole(m.l, 1, 5)) pal.fight = { i: m.i, land: m.l }; return }
-    if (m.t === 'over') { if (pal.fight?.i === m.i) pal.fight = null; if (party && visit) party.queue.push({ over: true }); else if (g.mode === 'joining' || g.mode === 'invite') { parts = null; g.invite = null; g.mode = 'roam'; kit.sound('nope') } return }
-    if (m.t === 'join') { if (!pal.same || !whole(m.i, 1, 1e9)) return; if (kit.save.battle && !visit && m.i === fights) g.come = true; else post({ t: 'over', i: m.i }); return }
-    if (m.t === 'bye') { g.come = false; if (party && !visit) alone(); return }
-    if (m.t === 'solo') { pal.no = 0; if (visit) home(); return }
-    if (m.t === 'lost') { if (party && !visit && m.e === party.era) g.come = true; return }
+    if (m.t === 'use') { if (!visit && !guest() && whole(m.p, 0, 1e4) && whole(m.l, 1, 5) && finds.length < 6) finds.push(m); return }
+    if (m.t === 'w') { // the owner's game, in pieces
+      if (!guest() || !whole(m.e, 1, 1e9) || !whole(m.n, 1, 40) || !whole(m.i, 0, m.n - 1) || typeof m.d !== 'string') return
+      if (parts?.w !== m.e) parts = { w: m.e, list: [] }
+      parts.list[m.i] = m.d
+      if (parts.list.filter(d => d !== undefined).length < m.n) return
+      news = worldFrom(parts.list) || news; parts = null; return
+    }
+    if (m.t === 'lost') { if (party && !guest() && m.e === party.era) g.come = true; return }
     if (m.t === 's') {
-      if (!visit && g.mode !== 'joining') return
+      if (!guest()) return
       if (!whole(m.e, 1, 1e9) || !whole(m.n, 1, 40) || !whole(m.i, 0, m.n - 1) || typeof m.d !== 'string' || !whole(m.w, 0, 1) || !whole(m.r, 0, 1e9)) return
       if (parts?.e !== m.e) parts = { e: m.e, list: [] }
       parts.list[m.i] = m.d
       if (parts.list.filter(d => d !== undefined).length < m.n) return
       const s = unparcel(parts.list, m.h); parts = null
-      if (!s) { post({ t: 'bye' }); if (visit) home(); else { g.mode = 'roam'; g.invite = null; kit.sound('nope') } return }
+      if (!s) return post({ t: 'lost', e: m.e })
+      news = null
       const go = { s, w: m.w, r: m.r, e: m.e }
       if (visit && party) { party.queue = [go]; party.next = m.e } else arriveAt(go)
       return
     }
     if (m.t === 'p' && party && m.e === (party.next ?? party.era) && typeof m.k === 'string' && /^[udlrab]{1,80}$/.test(m.k)) party.queue.push({ k: m.k, i: m.i, h: m.h })
   }
-  function arriveAt ({ s, w, r, e }) { visit = s; g.invite = null; party = together(w, r, e); kit.scenes.clear(); steps = []; kit.fence(); show() }
+  function arriveAt ({ s, w, r, e }) { visit = s; party = together(w, r, e); kit.scenes.clear(); steps = []; kit.fence(); show() }
   const differ = () => { party.queue = []; if (visit) post({ t: 'lost', e: party.era }); else g.come = true }
   function duo (t) {
     const f = g.friends; if (f?.view === 'opening' && t - f.slow > 15000) { hangUp(); f.view = 'broken' }
@@ -758,16 +763,25 @@ export function createRules (kit) {
     if (!pal.walk && pal.path.length) { const to = pal.path.shift(); const by = to - pal.at; pal.face = by === 1 ? 'right' : by === -1 ? 'left' : by < 0 ? 'up' : 'down'; pal.walk = { from: pal.at, to, start: t, ms: pal.path.length > 6 ? PACE / 2 : PACE } }
     if (!pal.walk && !pal.path.length && pal.last) { pal.face = pal.last; pal.last = null }
     // this hero, for the friend
-    const s = kit.save; const own = g.s && !visit ? g.s : s; const hero = member(s, 'rowan'); const at = !['saves', 'name', 'level', 'friends'].includes(g.mode)
+    const s = kit.save; const at = guest() ? !!visit : !['saves', 'name', 'level', 'friends'].includes(g.mode); const own = g.s; const hero = at && member(own, guest() ? 'posy' : 'rowan')
     if (at && trail.at(-1) !== own.at) { trail.push(own.at); if (trail.length > 30) trail.shift() }
-    const what = at ? [own.land, own.place, own.at, own.face, look(hero), s.battle || visit ? 1 : 0].join() : told
-    if (what !== told && t - sent >= DUO.at && !out.length && link.send({ t: 'at', l: own.land, w: own.place, p: own.at, f: own.face, k: look(hero), b: s.battle || visit ? 1 : 0, d: trail })) { told = what; sent = t; trail = [own.at] }
-    // a battle begins or ends
-    const on = !!s.battle && at
-    if (on !== !!g.fighting && pal.same !== null) { g.fighting = on; if (on) post({ t: 'fight', i: ++fights, l: s.battle.land }); else { flush(); post({ t: 'over', i: fights }); g.come = false; party = visit ? party : null } }
-    if (pal.fight && g.mode === 'roam' && !g.walk && pal.no !== pal.fight.i && t - g.since > 300) invite()
-    if (g.mode === 'joining' && t - g.since > DUO.join) { post({ t: 'bye' }); g.mode = 'roam'; g.invite = null; kit.sound('nope') }
-    if (g.come && !g.anim && !g.overview && !visit && FIGHT.includes(g.mode)) { g.come = false; if (!party?.queue.length) kit.sound('hop'); share(party ? party.who : pal.me) }
+    const busy = at && (own.battle || g.wait) ? 1 : 0; const what = at ? [own.land, own.place, own.at, own.face, hero ? look(hero) : 0, busy].join() : told
+    if (what !== told && t - sent >= DUO.at && !out.length && link.send({ t: 'at', l: own.land, w: own.place, p: own.at, f: own.face, k: hero ? look(hero) : 0, b: busy, d: trail })) { told = what; sent = t; trail = [own.at] }
+    if (guest()) {
+      if (g.wait && t - g.wait > DUO.stand) g.wait = null
+      if (news && !g.anim && !(party?.queue.length)) { const w = news; news = null; visiting(w) }
+    } else if (pal.same && at) {
+      if (!s.battle && party) { flush(); party = null; g.come = false }
+      if (g.mode === 'roam' && !g.walk && near(g.s)) { // what Posy has found
+        const find = finds.shift()
+        if (find) { if (find.l === g.s.land && chestAt(g.s, find.p)) touch(copy(g.s), find.p) } else if (!pal.walk && !pal.path.length && pal.at !== g.s.at) meet({ ...copy(g.s), at: pal.at, face: pal.face }, 'a')
+      }
+      if (!kit.save.battle && pal.on) { // everything but where Rowan stands, whenever it changes
+        const { at: _, face, ...rest } = worldOf(kit.save); const all = JSON.stringify(rest)
+        if (all !== shown) { shown = all; page++; out = out.filter(m => m.t !== 'w'); const list = parcel({ ...worldOf(kit.save), at: g.s.at }); list.forEach((d, i) => post({ t: 'w', e: page, i, n: list.length, d })) }
+      }
+      if (kit.save.battle && pal.on && (!party || g.come) && !g.anim && !g.overview && FIGHT.includes(g.mode)) { g.come = false; share(party ? party.who : turnOf(kit.save.battle, 1)) }
+    }
     if (party) replay(t)
     if (out.length && t - tried > 100) { tried = t; while (out.length && link && link.send(out[0])) out.shift() }
   }
@@ -776,7 +790,6 @@ export function createRules (kit) {
     const q = party.queue[0]
     if (g.anim || g.overview) { party.heard = t; if (g.overview && q) g.overview = false; return }
     if (q?.s) { return arriveAt(q) }
-    if (q?.over) { if (visit?.battle) { reward({ n: visit.battle.n, coins: visit.battle.coins }); home() } return }
     if (q) {
       party.heard = t; party.wait = DUO.wait; if (g.duo) g.duo.late = false
       if (party.who === party.me || q.i !== party.count || !FIGHT.includes(g.mode)) return differ()
@@ -803,7 +816,7 @@ export function createRules (kit) {
     if (g.walk && t - g.walk.start >= PACE) { g.way = t; const { next } = g.walk; if (!arrive() && next) nope(next, true) } else if (g.mode !== 'roam' || g.anim) g.way = t
     const idle = !g.overview && !g.anim && !(g.duo && g.duo.who !== g.duo.me)
     for (const name of Object.keys(HINTS)) {
-      kit.situation(name, idle && (name === 'way' ? g.mode === 'roam' && !g.walk : name === 'page' ? ['story', 'spoils', 'talk', 'prize'].includes(g.mode) : name === 'shop' ? ['weapons', 'goods', 'shrine'].includes(g.mode) : name === 'answer' ? g.mode === 'question' : name === g.mode))
+      kit.situation(name, idle && (name === 'page' && visit ? false : name === 'way' ? g.mode === 'roam' && !g.walk : name === 'page' ? ['story', 'spoils', 'talk', 'prize'].includes(g.mode) : name === 'shop' ? ['weapons', 'goods', 'shrine'].includes(g.mode) : name === 'answer' ? g.mode === 'question' : name === g.mode))
     }
   }
   function press (button) {
@@ -815,12 +828,20 @@ export function createRules (kit) {
     }
     if (party && g.duo && FIGHT.includes(g.mode)) return mine(button)
     if (g.mode !== 'story' && (g.mode !== 'question' || (button === 'a' && g.guard <= 0))) quiet()
+    if (guest()) return tagging(button)
     PRESS[g.mode](button, copy(g.s))
+  }
+  function tagging (button) { // a guest's press outside a battle: Posy walks about freely, and the owner turns the pages
+    if (g.mode === 'talk' || g.mode === 'prize') return PRESS[g.mode](button, copy(g.s))
+    if (button === 'b' && !g.walk) { g.bye = { yes: false }; return }
+    if (g.mode === 'roam' && !g.wait) return PRESS.roam(button, copy(g.s))
+    if (g.mode === 'spoils' && (button === 'left' || button === 'right' || (button === 'a' && (now() - g.tally.since < TALLY.full || g.tally.index < g.s.spoils.team.length - 1)))) return PRESS.spoils(button, copy(g.s))
+    nope(button)
   }
   return {
     get state () { return g },
     begin () { if (g) hangUp(); g = { nope: null, mode: '', feet: false, hop: null, way: 0 }; steps = []; hush = null; begin() },
-    keep (save) { if (g?.mode === 'roam' && !g.s.battle) { save.at = g.s.at; save.face = g.s.face } },
+    keep (save) { if (g?.mode === 'roam' && !visit && !g.s.battle) { save.at = g.s.at; save.face = g.s.face } },
     press, step, release () {}
   }
 }

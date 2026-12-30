@@ -43,7 +43,7 @@ Asked for by the user on 2026-12-29.
 | Winter | times 2 and 3 | times 3 to 5 | times tables to 9, and times then share out |
 | Tower | times, then take away | times 3 to 5, then take away | two figures times one, then take away or share out |
 
-- Above easy, a swing also rolls a little luck, so the same friend does not ask the same sum all day. Wrong answers are the usual slips: a ten forgotten, one row too many. Help comes after a miss or with Up: counting dots, then hundreds, tens and ones, or three easy rows of the table. The narrator reads sums aloud only on easy.
+- Above easy, a swing also rolls a little luck, so the same friend does not ask the same sum all day. Wrong answers are the usual slips: a ten forgotten, one row too many. Every sum shows its counting picture at once: single blocks in fives and tens, then plates marked 10 and 100, or three easy rows of the table. The narrator reads sums aloud only on easy.
 - **The end of a land** frees one sprite, shows all four globes and how the freed one helps, then the boat sails to the next land. The title is not shown. The kit sees the crossing as its title, which is how it closes a chapter; `src/draw.js` paints the voyage there.
 - **Saves:** format 4. Formats 1 to 3 are carried over.
 
@@ -102,7 +102,7 @@ At 0:00 the title invites A. At 0:05 four sprites dance, Morwick catches them in
 - Alternate friends and monsters in order, then finish the longer side. Use orthogonal distance. Allies may pass through one another. Opponents block travel. Never share a destination.
 - Measure reachable squares from the start of a turn. The cursor can roam the entire lit area for free. A commits one walk. If that ends in reach, attack in the same turn. Cancelling the question cannot reopen movement.
 - Shortest routes pay entry costs. Reach ignores obstacles. Wake at distance six or on attack, or wake the nearest sleeper after two attack-free rounds. Follow the special sleepy rule in battle one.
-- Roll each badge once. Show all power beside the crossed swords. Hit for the answer, at least one. Make all answer positions equally likely. Always show dots in spring, for new signs and on retries. Never hint at a solution.
+- Roll each badge once. Show all power beside the crossed swords. Hit for the answer, at least one. Make all answer positions equally likely. Always show counting blocks for every sum (0.8.0). They come from the two numbers of the sum, never from the answers offered. Never hint at a solution.
 - After two misses the turn ends. Dizzy friends rest. If all are down, nap under two seconds, restore everyone, keep damage, reduce bonks to one and allow retries until correct.
 - Everyone earns dust. Double it for friends behind. Keep surplus, promotion progress and all rewards. Restore full hearts at camp.
 - The approved [pitch](PITCH.md) supplies every terrain row, roster, promotion, badge range and encounter count.
@@ -171,6 +171,10 @@ Every encounter introduces one visible idea and remains finishable by pressing A
 **First Meadow art revision.** Use one continuous landscape per map view. Overlay a translucent grid only on playable ground. Plant the boots and Mudlumps on contact shadows and reserve walking poses for movement. Frame the duel over Rowan’s shoulder, with the Mudlump farther uphill. Use six original poses for guard, crouch, ascent, peak, slash and landing. Place crossed swords under Rowan and a flower shield under the Mudlump. The shield still shows its soft spot bonus. Keep the addition sign, answer choices and damage rules.
 
 **0.7.0, two players.** Asked for on 2026-12-29: see each other on the map, a notice to join a friend's battle, and turns that pass between the players with a clear sign of who is in control. Each Cubby keeps its own game; a battle belongs to whoever found it. The rules are the same as alone and nobody can lose. Blue is whoever showed the ticket, orange whoever typed it, on both screens.
+
+**0.8.0, clearer pictures.** Asked for on 2026-12-29 after play on a real Cubby: the archer's promotion showed a black square, the counting dots were too small and not always there, and a candy did not show on a friend's page. So: every sum has a panel of counting blocks 316 x 45, and the answers to choose from are 28 high in place of 42. Blocks stand in rows of five, two rows to a ten. Taking away crosses blocks out, opening a ten when it must. The team page shows each number with everything counted, and under it the plain number plus what each weapon, ring, boots, berry or treat adds, with its picture. A candy eaten on the road no longer makes the monsters of the next battle tougher. Every friend's page also has their name at the top, asked for the same day; nothing in the game depends on reading it.
+
+**0.8.0, a friend joins your game.** Asked for on 2026-12-29: linking two saved games was hard when the players were in different places. Now one player's saved game is played by both: the owner is Rowan on the map, the guest is Posy, either can walk into a battle, and only the owner's game goes on. This replaces the 0.7.0 notice to join a battle, and the coins and experience a visitor took home. Mine to call: doors, shops, the bag and story pages stay with the owner, and in battle Rowan's turns are the owner's and Posy's the guest's.
 
 ## 12. Name
 

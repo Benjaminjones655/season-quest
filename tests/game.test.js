@@ -8,7 +8,7 @@ import { newSave, repair } from '../src/save.js'
 import { onTheWay, join, games, heroName } from '../src/save.js'
 import { readFileSync } from 'node:fs'
 import { field, cell, distance, cost, flood } from '../src/layout.js'
-import { rangeOf, startBattle, fieldOf, lights, mover, stats, member, living, strikeTargets, spellTargets, canHit, aiming, siteOf, swing, PROPS, usesLeft, spellsOf, canPromote, numbers, ask, solve, choices, land, support, nextTurn, approach, wall, star, look } from '../src/battle.js'
+import { boosts, rangeOf, startBattle, fieldOf, lights, mover, stats, member, living, strikeTargets, spellTargets, canHit, aiming, siteOf, swing, PROPS, usesLeft, spellsOf, canPromote, numbers, ask, solve, choices, land, support, nextTurn, approach, wall, star, look } from '../src/battle.js'
 import { placeOf, spots, storyAt, solid, doorAt, battleAt, square, boatAt } from '../src/save.js'
 import { parts } from '../kit/main.js'
 import { assemble } from '../kit/runtime.js'
@@ -17,6 +17,7 @@ import { rng } from '../kit/rng.js'
 import { next } from './player.js'
 import { learned, sideOf } from '../src/game.js'
 import { tap } from '../kit/tests/stub.js'
+import { called, count, perk } from '../src/draw.js'
 
 const at = (n, seed = 5) => { const s = onTheWay(newSave(), n); s.found = QUEST.flatMap((q, i) => n >= q.after ? [i + 1] : []); s.opened = [...s.found]; join(s, n); startBattle(s, n, rng(seed)); return s }
 const goTo = (s, id) => { const b = s.battle; b.turn = b.order.findIndex(([k, i]) => k === 'f' && b.units[i].id === id); const u = mover(b); b.from = b.cursor = u.at; return u }
@@ -405,4 +406,52 @@ test('a real 0.4.0 save, switched off in the middle of a battle, opens in that s
   const game = assemble(parts, { saves: memoryStore({ save: old }), seed: 3, frames: null }); game.start(); game.tick(16)
   for (let i = 0; i < 9000 && (game.state.screen === 'title' || game.state.play?.s?.battle || i < 20); i++) { const b = next(game.state); b ? tap(game, b) : game.tick(67) }
   assert.equal(game.state.save.won, old.battle.n)
+})
+function recorder () { // every picture and number a page asks for, and where
+  const seen = []; let [k, ox, oy] = [1, 0, 0]; const old = []
+  const ctx = { save: () => old.push([k, ox, oy]), restore: () => { [k, ox, oy] = old.pop() }, translate: (x, y) => { ox += x * k; oy += y * k }, scale: z => { k *= z } }
+  const art = { size: name => { const v = SHEET.sprites[name]; assert.ok(v, 'no picture called ' + name); return [v.at[2], v.at[3]] } }
+  const sprite = (name, x, y, w, h) => { const [aw, ah] = art.size(name); seen.push({ name, x: ox + x * k, y: oy + y * k, w: (w ?? aw) * k, h: (h ?? ah) * k }) }
+  return { seen, ctx, art, sprite, panel () {}, digits: (n, x, y) => seen.push({ n, x: ox + x * k, y: oy + y * k, w: 0, h: 0 }), alpha: (_, fn) => fn() }
+}
+test('every sum there can be has its counting picture, and it shows the right numbers', () => {
+  const worth = (seen, kind) => seen.reduce((sum, p, i) => sum + (p.name?.startsWith('cube-' + kind) ? 1 : 0), 0)
+  for (const op of ['+', '-']) {
+    for (let a = 1; a <= 30; a++) for (let b = 1; b <= (op === '-' ? a : 30 - a); b++) {
+      const p = recorder(); count(p, { a, op, b }); const plates = p.seen.reduce((n, q) => n + (q.n || 0), 0)
+      const [blue, orange, gone] = ['a', 'b', 'x'].map(k => worth(p.seen, k)); assert.equal(blue + orange + gone + plates, op === '+' ? a + b : a, a + op + b); if (op === '-') assert.equal(gone, b)
+      for (const q of p.seen) assert.ok(q.name === undefined || !q.name.startsWith('cube') || q.w >= 14, `${a}${op}${b}: blocks too small`)
+    }
+    for (let a = 31; a < 520; a += 7) for (let b = 3; b < Math.min(a, 290); b += 11) {
+      const p = recorder(); count(p, { a, op, b }); assert.ok(p.seen.length > 1)
+      if (op === '-' && a < 100) { const crossed = p.seen.filter(q => q.name?.startsWith('cube-x')); assert.equal(crossed.reduce((n, q) => n + (q.w > q.h * 1.3 ? 10 : 1), 0), b, a + '-' + b) }
+      else assert.equal(worth(p.seen, 'a') + worth(p.seen, 'b') + p.seen.reduce((n, q) => n + (q.n || 0), 0), a + b, a + op + b)
+    }
+  }
+  for (let a = 1; a <= 33; a++) for (let b = 1; b <= 9; b++) { const p = recorder(); count(p, { a, op: 'x', b }); assert.equal(worth(p.seen, 'a') + worth(p.seen, 'b') + p.seen.reduce((n, q) => n + (q.n || 0), 0), a * b, a + 'x' + b) }
+  // nothing leaves the panel
+  for (const [a, op, b] of [[79, '+', 59], [77, '+', 29], [99, '+', 99], [519, '-', 289], [30, '-', 9], [28, '+', 2], [9, 'x', 5], [16, 'x', 9], [33, 'x', 6], [69, '-', 19], [90, '-', 9], [98, '-', 9]]) { const p = recorder(); count(p, { a, op, b }); for (const q of p.seen) assert.ok(q.x - q.w / 2 >= 24 && q.x + q.w / 2 <= 336 && q.y - q.h / 2 >= 164 && q.y + q.h / 2 <= 209, `${a}${op}${b}: ${JSON.stringify(q)}`) }
+})
+test('every promotion says what it brings with real pictures, never the see-through square of the battlefield', () => {
+  for (const id of Object.keys(TEAM)) for (const path of [[], [0], [1]]) for (const n of [0, 1]) {
+    const p = recorder(); perk(p, { id, path, lv: 20, weapon: 0, berries: 0, worn: null }, n, 100, 184); assert.ok(p.seen.length >= 3, id)
+    for (const q of p.seen) { assert.ok(!['reach', 'light'].includes(q.name), id); assert.ok(q.x - q.w / 2 >= 41 && q.x + q.w / 2 <= 159, `${id} ${path} ${n}: ${JSON.stringify(q)}`) }
+  }
+})
+test('a friend’s page counts everything carried or eaten, and says what each thing adds', () => {
+  for (const id of Object.keys(TEAM)) for (const worn of [null, 'boots', 'ring']) for (const treat of [null, 'candy', 'cake', 'apple']) for (const weapon of [0, 3]) {
+    const m = { id, lv: 12, xp: 0, path: [], weapon, berries: 2, worn, treat }; const has = boosts(m); const st = stats(m)
+    for (const k of Object.keys(has)) { assert.equal(has[k].base + has[k].from.reduce((n, [, x]) => n + x, 0), has[k].now, k); for (const [art] of has[k].from) assert.ok(SHEET.sprites[art], art) }
+    assert.equal(has.steps.now, st.steps); assert.equal(has.guard.now, st.guard); assert.equal(has.hearts.now, st.hearts + (GOODS[treat]?.meal || 0))
+    assert.equal(has.power.from.some(([art]) => art === 'ui-candy'), treat === 'candy'); if (treat !== 'candy') assert.equal(has.power.now, st.might)
+  }
+})
+test('every friend’s page has a name, spelled with letters the game has', () => {
+  const s = newSave(); const names = Object.keys(TEAM).map(id => called(s, id)); assert.equal(new Set(names).size, names.length)
+  assert.deepEqual(names.slice(0, 2), ['ROWAN', 'POSY']); assert.ok(names.includes('OLD CRANK')); s.name = 'WREN'; assert.equal(called(s, 'rowan'), 'WREN')
+  for (const c of names.join('').replaceAll(' ', '')) assert.ok(SHEET.sprites['s' + c], c)
+})
+test('a candy makes the friend stronger without making the monsters tougher', () => {
+  const foes = treat => { const s = onTheWay(newSave(), 6); join(s, 6); s.team.forEach(m => { m.treat = treat }); startBattle(s, 6, rng(5)); return s.battle.foes }
+  assert.deepEqual(foes('candy'), foes(null))
 })

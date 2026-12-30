@@ -110,6 +110,18 @@ export function stats (m) {
   out.hearts = Math.min(GROW.cap, out.hearts); out.might = Math.round(out.power * (d.fight || 1)) // what the pages show beside the swords
   return out
 }
+// The four numbers on a friend's page, with everything they carry or have eaten: the plain number, and what each thing adds.
+export function boosts (m) {
+  const page = x => { const st = stats(x); const good = GOODS[x.treat]; return { hearts: st.hearts + (good?.meal || 0), power: Math.round((st.power + (good?.power || 0)) * (TEAM[x.id].fight || 1)), steps: st.steps, guard: st.guard } }
+  let on = { ...m, weapon: 0, worn: null, berries: 0, treat: null }; let was = page(on)
+  const out = Object.fromEntries(Object.entries(was).map(([k, base]) => [k, { base, now: base, from: [] }]))
+  for (const [key, art] of [['weapon', `${TEAM[m.id].gear}-${m.weapon}`], ['berries', GOODS.berry.art], ['worn', GOODS[m.worn]?.art], ['treat', GOODS[m.treat]?.art]]) {
+    on = { ...on, [key]: m[key] }; const is = page(on)
+    for (const k of Object.keys(out)) if (is[k] !== was[k]) { out[k].from.push([art, is[k] - was[k]]); out[k].now = is[k] }
+    was = is
+  }
+  return out
+}
 const knows = m => m.path.length > 0 || m.lv >= 10 // the last spell, for a friend who learns one
 export const member = (s, id) => s.team.find(m => m.id === id)
 export const spellsOf = m => m.id === 'rowan' ? TEAM.rowan.spells.slice(1, 1 + m.path.length)   : TEAM[m.id].twists ? [...m.path.map((n, i) => TEAM[m.id].twists[i + 1][n]).reverse(), TEAM[m.id].twists[0]].slice(0, Math.max(1, m.path.length)).concat(TEAM[m.id].spells) : TEAM[m.id].spells.filter(x => x !== TEAM[m.id].learns || knows(m))
@@ -153,7 +165,8 @@ export function startBattle (s, n, random, prize = 0) { // prize: the land whose
   const slow = who.map((m, i) => ({ i, steps: stats(m).steps })).sort((p, q) => p.steps - q.steps || p.i - q.i); plan.team = who.map((_, i) => spots[slow.findIndex(x => x.i === i)])
   b.units = who.map((m, i) => { const h = stats(m).hearts + (GOODS[m.treat]?.meal || 0); return { id: m.id, at: plan.team[i], hp: h, max: h, used: 0, shell: false, candy: m.treat === 'candy' } })
   for (const m of who) m.treat = null // eaten on the road, good for one battle
-  const rule = numbers(s); const strong = b.units.map(u => star(s, u)); const weakest = Math.min(...strong); const typical = strong.reduce((n, x) => n + x, 0) / strong.length
+  const rule = numbers(s); const strong = b.units.map(u => star(s, { ...u, candy: false })); // a candy is the player's gain: it must not bring tougher monsters
+  const weakest = Math.min(...strong); const typical = strong.reduce((n, x) => n + x, 0) / strong.length
   b.foes = kinds.map(([kind, hits], id) => {
     const k = rule.foes[kind]
     const plus = k.plus ? between(k.plus, random) : 0; const times = k.times ? between(k.times, random) : 0; const split = k.split ? between(k.split, random) : 0

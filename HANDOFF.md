@@ -1,6 +1,6 @@
-# Season Quest · 0.7.0
+# Season Quest · 0.8.0
 
-**Status:** update from 0.5.0 (published 2026-12-29). 0.6.0 (the five fixes) was never published on its own, and 0.7.0 adds playing with a friend. Published 2026-12-29. Not tested on a real Cubby, or between two of them.
+**Status:** update from 0.7.0 (published 2026-12-29). Not published. 0.7.0 was played on a real Cubby and led to this version; 0.8.0 has not been on one, or between two.
 
 ## Run it
 
@@ -8,16 +8,28 @@ In this folder, run `python3 -m http.server 8000 --bind 127.0.0.1`, then open ht
 
 Arrows move, Z is A, X is B, Enter pauses. Add a word to the address to jump ahead (this replaces the browser's save): `#start`, a battle word (`#meadow #brook #hollow #quarry #shore #woods #ridge #harvest #lake #blizzard #stair #tower`) or `#done`. `?reset` starts fresh.
 
-## New in 0.7.0: two players, each on their own Cubby
+## New in 0.8.0: a friend joins your game
 
-- **Pairing.** A high-five button beside the name on the saved-games page opens Friends. One player shows a six-digit ticket, the other types it. Saved friends can then be invited without a number. The button only appears where Cubby offers its Friends service, so not on a plain web page.
-- **The map.** Each player plays their own saved game. When both are in the same land, each sees the other's hero walk, with a blue or orange ring and badge. Otherwise a small picture in the corner shows where the friend is.
-- **Joining a battle.** When one player's battle starts, the other gets a page saying JOIN THE BATTLE WITH YOUR FRIEND, with yes and no. After a no, facing the friend on the map and pressing A asks again.
-- **Taking turns.** Control passes to the other player at every friend's turn. The badge at the top shows blue or orange with a pressing hand (your turn) or an hourglass (your friend's), the corners change color, and a banner says YOUR TURN or FRIEND. The one waiting sees every move the other makes.
-- **Nobody is stuck.** After 30 quiet seconds, or if the line drops, the owner of the battle can press A and take the turn. The visitor can leave with B. If the line ends, the owner fights on alone and the visitor is back on their own road.
-- **Rewards.** The owner wins the battle as usual. The visitor gets the coins and experience for their own team, but no story progress. Their save is not touched until then.
+This replaces the way 0.7.0 linked two saved games.
 
-How it works: both Cubbies run the same battle rules, and only button presses are sent, with a check number. If the two ever differ, the owner's battle is sent again. The code is in `src/game.js` under "two players together", with the message format at the end of `src/save.js`. Both must have the same version to share battles.
+- **Pairing** is as before: the high-five button beside the name on the saved-games page, then a six-digit ticket, or an invitation to a saved friend. Whoever shows the ticket or sends the invitation is the owner; the other is the guest. The owner then opens a saved game, and the guest waits on a page with an hourglass until they do.
+- **One game.** Both play in the owner's saved game, wherever that is. The guest's own progress does not matter, and nothing of the guest's save changes: no coins, no experience, no story.
+- **On the map** the owner walks as Rowan and the guest as Posy, each freely, with a blue or orange ring. Posy is there from the start, also before she joins the team in the story. Rowan leads through doors, onto boats and into shops, and Posy comes along. A guest can open chests (into the owner's bag) and talk to people. The bag and the shops are the owner's.
+- **Battles.** Either of them walking into a monster starts the battle, and both are in it at once. The owner has Rowan's turns and the guest has Posy's; the other friends' turns go back and forth. If one of the two is not in the battle or is asleep, all turns go back and forth.
+- **Story, results and voyages** show on both screens, and the owner turns the pages. The guest sees an hourglass in place of the A.
+- **Nobody is stuck.** After 30 quiet seconds, or if the line drops, the owner can press A and take a turn. A guest leaves with B and a yes. When the line ends the owner plays on alone, and the guest is back at their own saved games. When a dropped line returns, the whole game is sent again.
+
+How it works: on the road the owner's game is sent across whenever it changes (up to 12 small messages), without the player's name or their other games. In a battle both Cubbies run the same rules and only button presses are sent, with a check number. The code is in `src/game.js` under "two players together", with the message format at the end of `src/save.js`. Two Cubbies on different versions part again with the no-connection picture.
+
+## Also new in 0.8.0: clearer pictures and numbers
+
+- The archer's first promotion showed a black square. It is now a target with an arrow, for reaching farther. The heart is bigger and the cabbage no longer sticks out of its card.
+- Every sum, on every level, always shows its counting picture, in a panel of its own: single blocks in fives and tens, then plates marked 10 and 100. Taking away crosses blocks out. The answers to choose from are smaller to make room.
+- The team page counts everything a friend carries or has eaten, and says where it comes from: the plain number, plus each thing with its picture. Before giving a treat, the page shows what it would add.
+- Every friend's name is at the top of their page, on the team page and on the results page after a battle. The hero's page shows the name the player typed. The trailer was recorded just before this.
+- A candy or cake eaten on the road shows on the page. A candy no longer makes the next battle's monsters tougher, which used to cancel part of it.
+
+A candy adds 3, but Rowan, Thimble and Bristle hit harder up close, so their page can show 4 or so.
 
 ## New in 0.6.0
 
@@ -33,17 +45,17 @@ How it works: both Cubbies run the same battle rules, and only button presses ar
 | Check | Result |
 |---|---|
 | `node --test` | All pass, none skipped. The longest files were run test by test at once instead of through one `node --test` |
-| Two players, over a pretend line | 13 tests in `tests/duo.test.js`: pairing, seeing each other walk, joining, strict turns, both rewards, saying no, leaving, a quiet friend, a dropped line, disagreement, rubbish messages, different versions |
-| Two players, over Cubby's own connection code | One whole battle with the real pairing, encryption and message code from `cubby-arcade` and its pretend relay: notice about 1 second after the battle starts, joined within 1 second, both finished |
-| Shared battles by two scripted players | 724, with random presses, delays up to 1.5 seconds and dropped lines: none stuck, no lasting disagreement, never two in charge |
+| Two players, over a pretend line | 16 tests in `tests/duo.test.js`: a guest in the owner's game wherever their own is, both walking, either starting a battle, whose turn it is, story pages, town, chests, leaving, a quiet friend, a dropped line, disagreement, rubbish messages, different versions |
+| Two players, over Cubby's own connection code | One whole battle with the real pairing, encryption and message code from `cubby-arcade` and its pretend relay: the guest was in it within 1 second of the game being opened, both finished and walked on, and the guest's save was unchanged |
+| Two scripted players wandering (0.8.0) | 19 long games with 91 battles, 26 of them surely started by the guest, with random presses, delays up to 1.3 seconds, and dropped lines in over half: none stuck, none left in disagreement, no guest's save touched |
 | Single battles (0.6.0; the battle rules have not changed since) | 3,879, story and wayside, three levels, careful and careless players: every one finished, one nap |
 | Easy, medium and hard (0.6.0) | Whole story finished at each by a careful player: about 250 to 260 hits, up from 181 to 200, and no naps |
-| Every button at 336 moments | 335 moments this time: each button shows something or says no |
+| Every button at 336 moments | 335 moments, on the final 0.8.0: each button shows something or says no |
 | Random mashing (0.6.0) between stretches of play | 32 of 32 finished, on easy |
-| Old saves (0.6.0; 83 loaded again in 0.7.0) | 602 saves written by the real 0.5.0, most of them in the middle of a battle, load just as 0.5.0 loads them. 441 from 0.4.0 and 138 from 0.3.0 load too |
+| Old saves (0.6.0; 138 loaded again in 0.8.0) | 602 saves written by the real 0.5.0, most of them in the middle of a battle, load just as 0.5.0 loads them. 441 from 0.4.0 and 138 from 0.3.0 load too |
 | Speed | Measured for 0.5.0: on a Mac, laying out a battle takes under 6 ms and a frame well under 1 ms. The frame rate on a real page was not measured for this version |
 | Screens | Looked at the results page for all 8 friends in all 5 outfits, the shrine, and all six phoenix attacks from start to finish. In 226 walks the corner pictures never moved; 0.5.0 moved them 321 times in 246 |
-| Cover and trailer | Cover unchanged from 0.4.0. Trailer re-recorded from 0.7.0 with a shared battle: 720 x 480, 40 seconds |
+| Cover and trailer | Cover unchanged from 0.4.0. Trailer re-recorded from 0.8.0 with a guest finding a battle: 720 x 480, 40 seconds |
 | Size | 120 installed files (the limit), 37 MB of 40 |
 
 ## Only covered by automated tests
@@ -59,7 +71,7 @@ Idle play, pausing, quitting, damaged saves, and the nap when the whole team is 
 
 ## Known issues
 
-- The notice is a picture with words, not spoken: the sound service declined to record the line. It works without reading, but it is the only words on a page a child needs to act on.
+- A guest who walks into a monster while the owner is in a shop, the bag or a talk waits until the owner is back on the road.
 - Friends cannot be removed from inside this game. At 16 saved friends no more can be added here.
 - While connected, sailing to a new land uses a story page instead of the big title-screen crossing, because the title screen closes the connection. Finishing the whole game, or leaving to the title, ends the visit.
 - Jumping in with a word in the address can log a few drawing errors before the pictures have loaded. 0.4.0 does the same. Players start from the title, where it does not happen.
@@ -77,7 +89,7 @@ The user asked for towns, stores, items, free travel and experience like Shining
 
 Earlier builder's choices still stand: three games for each player; the wizard's name; treasure chests and berries; promotions at a town shrine; the hero's name typed once, because the kit gives no way to read the Cubby profile; the floor that swaps seasons in battle 11 was dropped; music stops while the narrator speaks.
 
-Playing together was asked for on 2026-12-29 and is not in the pitch. The builder chose: each player keeps their own game and story; turns alternate friend by friend; the visitor's rewards; the 30-second takeover; blue and orange; no names are sent between Cubbies.
+Playing together was asked for on 2026-12-29 and is not in the pitch. One shared saved game, Rowan and Posy, and either starting a battle were asked for later that day. The builder chose: who has whose turn in battle; doors, shops, the bag and story pages staying with the owner; the 30-second takeover; blue and orange; no names are sent between Cubbies.
 
 `PITCH.md` has not been changed.
 
